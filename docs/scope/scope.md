@@ -1,0 +1,41 @@
+# Scope: Quest
+
+One personal place for everything you want to do, become, or keep doing, with proof of what happened.
+
+**Build approach:** Tracer Bullet (stand up a thin working slice through database, API, and web first, then thicken).
+**Workflow:** Beta (`/check verify`, then `/test`). The project default level of rigor. `/architect` is the recommended first stop for a feature with a real decision, but skippable when you already know the build. Any feature can carry its own tag (such as `· GA`) to do more or less.
+
+_These are recommendations to keep your build orderly, not requirements. Skip anything that does not fit: if you already know how to build a feature, use `/develop` and skip `/architect`. You decide when a feature is `done`._
+
+## At a glance
+
+| # | Feature | Phase | Status |
+|---|---|---|---|
+| 1 | Authentication and onboarding | Phase 1 | in-progress |
+
+## Phase 1: Auth and Quests
+
+### 1. Authentication and onboarding · in-progress
+Email and password plus Google OAuth authentication, email verification, password reset, resilient Redis session caching, health check, and one step onboarding (timezone and starter categories) across NestJS and Next.js.
+**Done when:** a new user can sign up, verify their email, pick a timezone and starter categories in `/onboarding`, land on `/quests`, stay signed in across refreshes, reset their password, and optionally sign in with Google, while `GET /api/health` confirms PostgreSQL and Redis.
+- [x] Design it (spec): `/architect authentication`
+- [x] Build it: `/develop authentication`
+   - [x] Backend foundation, Prisma 7 migration (`pgvector`, auth, settings, categories), Redis, env validation, and `GET /api/health` (AC-1, AC-2)
+   - [x] Better Auth in NestJS 11, Express 5 proxy spike, Redis fallback and purge, rate limits, Google OAuth, and `MailService` (AC-3, AC-5, AC-6, AC-7, AC-8, AC-9)
+   - [x] Account and onboarding endpoints: `GET /api/me`, `POST /api/me/onboarding`, `PATCH /api/me/settings`, and `ZodValidationPipe` (AC-2, AC-10, AC-11)
+   - [x] Next.js same origin `/api/*` proxy, auth/API client plumbing, TanStack Query hooks, and `proxy.ts` four state routing (AC-4, AC-5, AC-12)
+   - [x] Diagonal glass `AuthStage` UI, secondary auth screens, `/onboarding`, protected `/quests` landing, and automated tests (AC-1..13)
+- [ ] Verify it: `/check verify authentication`
+- [ ] Test it: `/test authentication`
+Spec [0001](../specs/0001-authentication/index.md) · code in `backend/src/`, `frontend/`
+
+## Deferred
+Items noted from spec 0001 for later phases (run `/scope` when ready to enroll the rest of the roadmap).
+- **Account deletion and data export**: `DELETE /api/me` and `GET /api/export` · from spec 0001 (Phase 8)
+- **NestJS 12 ESM upgrade**: evaluate upgrading `backend/` from NestJS 11 after Phase 1 · from spec 0001
+
+## Legend
+
+- **Next step** = the first unticked box.
+- **Status** `planned` → `in-progress` → `done`, plus `existing` and `dropped`.
+- **Atomic build tasks** stay in each spec's `## Build plan`; the scope carries only the milestone rollup.
