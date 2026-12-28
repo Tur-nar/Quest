@@ -12,6 +12,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | # | Feature | Phase | Status |
 |---|---|---|---|
 | 1 | Authentication and onboarding | Phase 1 | in-progress |
+| 2 | Quests, nested steps, and categories | Phase 1 | in-progress |
 
 ## Phase 1: Auth and Quests
 
@@ -28,6 +29,20 @@ Email and password plus Google OAuth authentication, email verification, passwor
 - [ ] Verify it: `/check verify authentication`
 - [ ] Test it: `/test authentication`
 Spec [0001](../specs/0001-authentication/index.md) · code in `backend/src/`, `frontend/`
+
+### 2. Quests, nested steps, and categories · in-progress
+Quest CRUD, unlimited nested Steps, advisory locked move and reorder, batch soft delete with Undo and Trash (Restore and Delete forever), manual Categories, and a drag and drop tree view with side sheet editing and filtering.
+**Done when:** you can build a three level tree of Quests and Steps, edit details and categories, reorder or move safely without cycles, delete and restore or permanently delete items, and see the tree and its expansion state survive a browser refresh.
+- [x] Design it (spec): `/architect quests and categories`
+- [x] Build it: `/develop quests and categories`
+   - [x] Prisma 7 `Quest` migration and shared `VerifiedEmailGuard` (AC-1, AC-2)
+   - [x] `CategoriesModule` and core `QuestsModule` CRUD with validation and timezone `doneOn` (AC-2, AC-3, AC-4, AC-9)
+   - [x] Tree mutations: advisory locked `move`, `deletedBatchId` soft delete, `trash`, `restore`, and `permanent` delete (AC-5, AC-6, AC-7, AC-8)
+   - [x] `/quests` tree view, quick inline create, detail side sheet, filter bar, and Manage Categories dialog (AC-4, AC-9, AC-10, AC-11)
+   - [x] `@dnd-kit/core` drag and drop, Move dialog, Undo toast, Trash UI, and backend plus frontend tests (AC-1..14)
+- [ ] Verify it: `/check verify quests and categories`
+- [ ] Test it: `/test quests and categories`
+Spec [0002](../specs/0002-quests-and-categories/index.md) · code in `backend/src/`, `frontend/`
 
 ## Deferred
 Items noted from spec 0001 for later phases (run `/scope` when ready to enroll the rest of the roadmap).

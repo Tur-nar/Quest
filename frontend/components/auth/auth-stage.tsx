@@ -90,7 +90,7 @@ export function AuthStage({ initialMode }: { initialMode: AuthMode }) {
 
   const signUpForm = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { name: "", email: "", password: "" },
+    defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
   });
 
   useEffect(() => {
@@ -194,8 +194,8 @@ export function AuthStage({ initialMode }: { initialMode: AuthMode }) {
                 aria-selected={active}
                 onClick={() => handleSwitchMode(tab)}
                 className={`relative z-10 min-h-10 rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active
-                    ? "text-primary-foreground"
-                    : "text-foreground/75 hover:text-foreground"
+                  ? "text-primary-foreground"
+                  : "text-foreground/75 hover:text-foreground"
                   }`}
               >
                 {active && (
@@ -376,7 +376,9 @@ export function AuthStage({ initialMode }: { initialMode: AuthMode }) {
                     placeholder="At least 8 characters"
                     className="h-11 border-border/80 bg-surface-field pr-11 backdrop-blur-md"
                     aria-invalid={Boolean(signUpForm.formState.errors.password)}
-                    {...signUpForm.register("password")}
+                    {...signUpForm.register("password", {
+                      deps: ["confirmPassword"],
+                    })}
                   />
                   <button
                     type="button"
@@ -384,7 +386,7 @@ export function AuthStage({ initialMode }: { initialMode: AuthMode }) {
                     aria-label={
                       showSignUpPassword ? "Hide password" : "Show password"
                     }
-                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="absolute cursor-pointer inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {showSignUpPassword ? (
                       <EyeOff className="size-4" aria-hidden="true" />
@@ -396,6 +398,42 @@ export function AuthStage({ initialMode }: { initialMode: AuthMode }) {
                 {signUpForm.formState.errors.password && (
                   <p role="alert" className="text-xs text-destructive">
                     {signUpForm.formState.errors.password.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="sign-up-confirm-password">Confirm password</Label>
+                <div className="relative">
+                  <Input
+                    id="sign-up-confirm-password"
+                    type={showSignUpPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="Repeat your password"
+                    className="h-11 border-border/80 bg-surface-field backdrop-blur-md"
+                    aria-invalid={Boolean(
+                      signUpForm.formState.errors.confirmPassword,
+                    )}
+                    {...signUpForm.register("confirmPassword")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowSignUpPassword((v) => !v)}
+                    aria-label={
+                      showSignUpPassword ? "Hide password" : "Show password"
+                    }
+                    className="absolute cursor-pointer inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {showSignUpPassword ? (
+                      <EyeOff className="size-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="size-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                {signUpForm.formState.errors.confirmPassword && (
+                  <p role="alert" className="text-xs text-destructive">
+                    {signUpForm.formState.errors.confirmPassword.message}
                   </p>
                 )}
               </div>

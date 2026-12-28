@@ -52,69 +52,69 @@
 }
 
 :root {
-  --background: oklch(0.978 0.004 12);
-  --foreground: oklch(0.16 0.016 12);
-  --card: oklch(0.992 0.002 12);
-  --card-foreground: oklch(0.16 0.016 12);
-  --popover: oklch(0.992 0.002 12);
-  --popover-foreground: oklch(0.16 0.016 12);
-  --primary: oklch(56.617% 0.1497 12.248);
-  --primary-foreground: oklch(0.99 0.003 12);
-  --primary-text: oklch(0.49 0.155 12.248);
-  --secondary: oklch(0.94 0.008 12);
-  --secondary-foreground: oklch(0.2 0.018 12);
-  --muted: oklch(0.942 0.007 12);
-  --muted-foreground: oklch(0.43 0.016 12);
-  --accent: oklch(0.928 0.016 12);
-  --accent-foreground: oklch(0.2 0.02 12);
+  --background: oklch(0.978 0.004 38);
+  --foreground: oklch(0.16 0.016 38);
+  --card: oklch(0.992 0.002 38);
+  --card-foreground: oklch(0.16 0.016 38);
+  --popover: oklch(0.992 0.002 38);
+  --popover-foreground: oklch(0.16 0.016 38);
+  --primary: oklch(63.442% 0.20231 38.2);
+  --primary-foreground: oklch(0.99 0.003 38);
+  --primary-text: oklch(0.49 0.175 38.2);
+  --secondary: oklch(0.94 0.008 38);
+  --secondary-foreground: oklch(0.2 0.018 38);
+  --muted: oklch(0.942 0.007 38);
+  --muted-foreground: oklch(0.43 0.016 38);
+  --accent: oklch(0.928 0.018 38);
+  --accent-foreground: oklch(0.2 0.02 38);
   --destructive: oklch(0.5 0.21 24);
   --success: oklch(0.46 0.12 162);
-  --border: oklch(0.86 0.01 12);
-  --input: oklch(0.79 0.014 12);
-  --ring: oklch(56.617% 0.1497 12.248);
+  --border: oklch(0.86 0.01 38);
+  --input: oklch(0.79 0.014 38);
+  --ring: oklch(63.442% 0.20231 38.2);
   --surface-field: oklch(1 0 0 / 62%);
 
   /* Liquid Glass tokens (light, boosted intensity) */
   --lg-tint: rgb(255 255 255 / 0.30);
   --lg-tint-subtle: rgb(255 255 255 / 0.20);
-  --lg-tint-accent: oklch(56.617% 0.1497 12.248 / 0.14);
+  --lg-tint-accent: oklch(63.442% 0.20231 38.2 / 0.14);
   --lg-tint-hover: rgb(255 255 255 / 0.42);
   --lg-rim-top: rgb(255 255 255 / 0.98);
   --lg-rim-bottom: rgb(255 255 255 / 0.55);
-  --lg-hairline: oklch(0.2 0.016 12 / 0.14);
+  --lg-hairline: oklch(0.2 0.016 38 / 0.14);
   --lg-sheen: rgb(255 255 255 / 0.60);
   --lg-specular-edge: rgb(255 255 255 / 0.95);
   --lg-shadow:
-    0 18px 44px oklch(0.2 0.02 12 / 0.13),
-    0 4px 12px oklch(0.2 0.02 12 / 0.06);
-  --lg-solid-fallback: oklch(0.97 0.005 12 / 0.97);
+    0 18px 44px oklch(0.2 0.02 38 / 0.13),
+    0 4px 12px oklch(0.2 0.02 38 / 0.06);
+  --lg-solid-fallback: oklch(0.97 0.005 38 / 0.97);
 
-  --chart-1: oklch(56.617% 0.1497 12.248);
-  --chart-2: oklch(0.65 0.11 350);
-  --chart-3: oklch(0.48 0.11 20);
-  --chart-4: oklch(0.72 0.09 5);
-  --chart-5: oklch(0.4 0.08 358);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.978 0.004 12);
-  --sidebar-foreground: oklch(0.16 0.016 12);
-  --sidebar-primary: oklch(56.617% 0.1497 12.248);
-  --sidebar-primary-foreground: oklch(0.99 0.003 12);
-  --sidebar-accent: oklch(0.935 0.012 12);
-  --sidebar-accent-foreground: oklch(0.16 0.016 12);
-  --sidebar-border: oklch(0.86 0.01 12);
-  --sidebar-ring: oklch(56.617% 0.1497 12.248);
+  --chart-1: oklch(63.442% 0.20231 38.2);
+  --chart-2: oklch(0.68 0.14 48);
+  --chart-3: oklch(0.5 0.14 34);
+  --chart-4: oklch(0.75 0.11 56);
+  --chart-5: oklch(0.42 0.1 30);
+  --radius: 0.5rem;
+  --sidebar: oklch(0.978 0.004 38);
+  --sidebar-foreground: oklch(0.16 0.016 38);
+  --sidebar-primary: oklch(63.442% 0.20231 38.2);
+  --sidebar-primary-foreground: oklch(0.99 0.003 38);
+  --sidebar-accent: oklch(0.935 0.014 38);
+  --sidebar-accent-foreground: oklch(0.16 0.016 38);
+  --sidebar-border: oklch(0.86 0.01 38);
+  --sidebar-ring: oklch(63.442% 0.20231 38.2);
 }
 
 .dark {
   --background: oklch(0% 0 0);
   --foreground: oklch(0.96 0.005 12);
   --card: oklch(0.11 0.008 12);
-  --card-foreground: oklch(0.96 0.005 12);
+  --card-foreground: oklch(96.29% 0.00411 55.509);
   --popover: oklch(0.12 0.008 12);
   --popover-foreground: oklch(0.96 0.005 12);
-  --primary: oklch(56.617% 0.1497 12.248);
+  --primary: oklch(61.938% 0.16388 44.49);
   --primary-foreground: oklch(0.99 0.003 12);
-  --primary-text: oklch(0.74 0.145 12.248);
+  --primary-text: oklch(80.674% 0.10532 50.531);
   --secondary: oklch(0.17 0.01 12);
   --secondary-foreground: oklch(0.96 0.005 12);
   --muted: oklch(0.16 0.008 12);
@@ -125,13 +125,13 @@
   --success: oklch(0.73 0.125 162);
   --border: rgb(255 255 255 / 0.13);
   --input: rgb(255 255 255 / 0.22);
-  --ring: oklch(56.617% 0.1497 12.248);
+  --ring: oklch(62.524% 0.11014 48.495);
   --surface-field: rgb(18 18 20 / 0.62);
 
   /* Liquid Glass tokens (dark over pure black) */
   --lg-tint: rgb(255 255 255 / 0.045);
   --lg-tint-subtle: rgb(255 255 255 / 0.03);
-  --lg-tint-accent: oklch(56.617% 0.1497 12.248 / 0.13);
+  --lg-tint-accent: oklch(61.938% 0.16388 44.49 / 0.13);
   --lg-tint-hover: rgb(255 255 255 / 0.08);
   --lg-rim-top: rgb(255 255 255 / 0.26);
   --lg-rim-bottom: rgb(255 255 255 / 0.08);
@@ -143,19 +143,19 @@
     0 4px 12px rgb(0 0 0 / 0.4);
   --lg-solid-fallback: oklch(0.11 0.008 12 / 0.97);
 
-  --chart-1: oklch(56.617% 0.1497 12.248);
-  --chart-2: oklch(0.68 0.12 350);
-  --chart-3: oklch(0.76 0.1 18);
-  --chart-4: oklch(0.5 0.11 5);
-  --chart-5: oklch(0.84 0.06 12);
+  --chart-1: oklch(62.171% 0.11146 46.802);
+  --chart-2: oklch(72.274% 0.08018 49.977);
+  --chart-3: oklch(81.949% 0.07311 54.84);
+  --chart-4: oklch(54.941% 0.07877 52.194);
+  --chart-5: oklch(88.008% 0.04482 58.318);
   --sidebar: oklch(0% 0 0);
   --sidebar-foreground: oklch(0.96 0.005 12);
-  --sidebar-primary: oklch(56.617% 0.1497 12.248);
+  --sidebar-primary: oklch(61.938% 0.16388 44.49);
   --sidebar-primary-foreground: oklch(0.99 0.003 12);
   --sidebar-accent: rgb(255 255 255 / 0.08);
   --sidebar-accent-foreground: oklch(0.96 0.005 12);
   --sidebar-border: rgb(255 255 255 / 0.12);
-  --sidebar-ring: oklch(56.617% 0.1497 12.248);
+  --sidebar-ring: oklch(61.938% 0.16388 44.49);
 }
 
 /* Layer 1: Liquid Glass CSS (universal, every browser — from docs/liquid-glass.md, boosted intensity) */
@@ -224,7 +224,7 @@
 
 /* Liquid card variant support on shadcn Card */
 [data-slot="card"][data-variant="liquid"] {
-  border-radius: 1.5rem;
+  border-radius: var(--radius-xl);
   box-shadow:
     inset 0 1px 0 var(--lg-rim-top),
     inset 0 12px 24px -16px var(--lg-sheen),

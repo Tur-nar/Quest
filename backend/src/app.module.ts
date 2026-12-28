@@ -15,7 +15,9 @@ import { PrismaService } from './lib/prisma/prisma.service';
 import { RedisModule } from './lib/redis/redis.module';
 import { RedisService } from './lib/redis/redis.service';
 import { AuthConfigModule } from './modules/auth-config/auth-config.module';
+import { CategoriesModule } from './modules/categories/categories.module';
 import { HealthModule } from './modules/health/health.module';
+import { QuestsModule } from './modules/quests/quests.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -40,7 +42,9 @@ import { UsersModule } from './modules/users/users.module';
       }),
     }),
     AuthConfigModule,
+    CategoriesModule,
     HealthModule,
+    QuestsModule,
     UsersModule,
   ],
   controllers: [AppController],

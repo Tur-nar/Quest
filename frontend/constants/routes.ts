@@ -10,6 +10,7 @@ export const AUTH_ROUTES = {
 export const APP_ROUTES = {
   HOME: "/",
   QUESTS: "/quests",
+  TRASH: "/trash",
 } as const;
 
 export const PUBLIC_PATHS: readonly string[] = [

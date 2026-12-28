@@ -69,3 +69,8 @@ export type UserSettings = Prisma.UserSettingsModel
  * 
  */
 export type Category = Prisma.CategoryModel
+/**
+ * Model Quest
+ * 
+ */
+export type Quest = Prisma.QuestModel

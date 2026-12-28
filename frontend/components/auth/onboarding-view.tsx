@@ -2,12 +2,20 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { cn } from "cn";
 import { Check, Loader2, Plus } from "lucide-react";
 import { SessionGuard } from "@/components/auth/session-guard";
 import { AuthShell } from "@/components/common/auth-shell";
 import { Button } from "@/components/ui/button";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import { APP_ROUTES } from "@/constants/routes";
 import { useCompleteOnboarding, useMe } from "@/hooks/me/use-me";
@@ -173,104 +181,114 @@ function OnboardingForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <div className="text-center">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Quick setup
-        </h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          Confirm your timezone and pick starter categories. You can edit these
-          anytime.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="onboarding-timezone">Timezone</Label>
-        <select
-          id="onboarding-timezone"
-          value={timezone}
-          onChange={(e) => setTimezone(e.target.value)}
-          className="h-11 w-full rounded-lg border border-input bg-surface-field px-3 text-sm text-foreground backdrop-blur-md outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          {timezoneOptions.map((tz) => (
-            <option key={tz} value={tz} className="bg-popover text-popover-foreground">
-              {tz}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="flex flex-col gap-2.5">
-        <Label>Categories</Label>
-        <div
-          className="flex flex-wrap gap-2"
-          role="group"
-          aria-label="Starter categories"
-        >
-          {resolvedItems.map((item) => (
-            <button
-              key={item.name}
-              type="button"
-              aria-pressed={item.selected}
-              onClick={() => handleToggle(item.name)}
-              className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                item.selected
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-surface-field text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className="size-2.5 rounded-full"
-                style={{
-                  backgroundColor: item.selected ? "currentColor" : item.color,
-                }}
-              />
-              {item.name}
-              {item.selected && <Check className="size-3.5" aria-hidden="true" />}
-            </button>
-          ))}
+    <form onSubmit={handleSubmit}>
+      <FieldGroup className="gap-6">
+        <div className="text-center">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            Quick setup
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Confirm your timezone and pick starter categories. You can edit
+            these anytime.
+          </p>
         </div>
 
-        <div className="mt-1 flex gap-2">
-          <Input
-            type="text"
-            value={customName}
-            onChange={(e) => setCustomName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                handleAddCustom();
-              }
+        <Field>
+          <FieldLabel htmlFor="onboarding-timezone">Timezone</FieldLabel>
+          <Select
+            value={timezone}
+            onValueChange={(value) => {
+              if (value) setTimezone(value);
             }}
-            placeholder="Add a custom category"
-            aria-label="Custom category name"
-            className="h-11 bg-surface-field backdrop-blur-md"
-          />
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleAddCustom}
-            aria-label="Add category"
-            className="h-11 shrink-0 bg-surface-field px-3.5 backdrop-blur-md"
           >
-            <Plus className="size-4" aria-hidden="true" />
-            Add
-          </Button>
-        </div>
-      </div>
+            <SelectTrigger
+              id="onboarding-timezone"
+              className="w-full rounded-lg bg-surface-field px-3 text-sm text-foreground backdrop-blur-md data-[size=default]:h-11 dark:bg-surface-field"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {timezoneOptions.map((tz) => (
+                <SelectItem key={tz} value={tz}>
+                  {tz}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
 
-      <Button
-        type="submit"
-        size="lg"
-        disabled={isSubmitting}
-        className="h-11 w-full rounded-lg text-sm font-medium"
-      >
-        {isSubmitting && (
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        )}
-        Finish setup
-      </Button>
+        <Field aria-labelledby="onboarding-categories-label">
+          <FieldLabel id="onboarding-categories-label">Categories</FieldLabel>
+          <div className="flex flex-wrap gap-2">
+            {resolvedItems.map((item) => (
+              <Button
+                key={item.name}
+                variant={"outline"}
+                aria-pressed={item.selected}
+                onClick={() => handleToggle(item.name)}
+                className={cn(
+                  "h-auto min-h-10 gap-2 whitespace-normal rounded-full px-3.5 text-sm font-medium backdrop-blur-md",
+                  !item.selected &&
+                  "bg-surface-field text-muted-foreground hover:text-foreground dark:bg-surface-field",
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 rounded-full"
+                  style={{
+                    backgroundColor: item.selected
+                      ? "currentColor"
+                      : item.color,
+                  }}
+                />
+                {item.name}
+                {!item.selected && (
+                  <Check className="size-3.5" aria-hidden="true" />
+                )}
+              </Button>
+            ))}
+          </div>
+
+          <div className="mt-1 flex gap-2">
+            <Input
+              type="text"
+              value={customName}
+              onChange={(e) => setCustomName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleAddCustom();
+                }
+              }}
+              placeholder="Add a custom category"
+              aria-label="Custom category name"
+              className="h-11 bg-surface-field backdrop-blur-md"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleAddCustom}
+              aria-label="Add category"
+              className="h-11 shrink-0 bg-surface-field px-3.5 backdrop-blur-md"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              Add
+            </Button>
+          </div>
+        </Field>
+
+        <Button
+          type="submit"
+          size="lg"
+          disabled={isSubmitting}
+          className="h-11 w-full rounded-lg text-sm font-medium"
+        >
+          {isSubmitting && (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          )}
+          Finish setup
+        </Button>
+      </FieldGroup>
     </form>
   );
 }

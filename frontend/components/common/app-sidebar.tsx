@@ -9,6 +9,7 @@ import {
   LogOut,
   Settings,
   SunMedium,
+  Trash2,
 } from "lucide-react";
 import { BrandMark } from "@/components/common/brand-mark";
 import { LiquidGlass } from "@/components/common/liquid-glass";
@@ -30,6 +31,7 @@ import { toast } from "@/components/ui/toast";
 import { APP_ROUTES, AUTH_ROUTES } from "@/constants/routes";
 import { useSignOut } from "@/hooks/auth/use-auth";
 import { useMe } from "@/hooks/me/use-me";
+import { useTrash } from "@/hooks/quests/use-quests";
 
 const NAV_ITEMS = [
   {
@@ -37,24 +39,35 @@ const NAV_ITEMS = [
     href: APP_ROUTES.QUESTS,
     icon: Compass,
     enabled: true,
+    showTrashBadge: false,
+  },
+  {
+    label: "Trash",
+    href: APP_ROUTES.TRASH,
+    icon: Trash2,
+    enabled: true,
+    showTrashBadge: true,
   },
   {
     label: "Today",
     href: "/today",
     icon: SunMedium,
     enabled: false,
+    showTrashBadge: false,
   },
   {
     label: "Timeline",
     href: "/timeline",
     icon: CalendarDays,
     enabled: false,
+    showTrashBadge: false,
   },
   {
     label: "Settings",
     href: "/settings",
     icon: Settings,
     enabled: false,
+    showTrashBadge: false,
   },
 ] as const;
 
@@ -70,6 +83,7 @@ export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: me } = useMe();
+  const { data: trashItems = [] } = useTrash(Boolean(me?.user.id));
   const { mutate: signOut, isPending: isSigningOut } = useSignOut();
 
   const handleSignOut = () => {
@@ -90,16 +104,16 @@ export function AppSidebar() {
     <Sidebar
       variant="floating"
       collapsible="icon"
-      className="[&_[data-slot=sidebar-inner]]:bg-transparent [&_[data-slot=sidebar-inner]]:ring-0 [&_[data-slot=sidebar-inner]]:shadow-none"
+      className="**:data-[slot=sidebar-inner]:bg-transparent [&_[data-slot=sidebar-inner]]:ring-0 [&_[data-slot=sidebar-inner]]:shadow-none"
     >
       <LiquidGlass
-        radius={24}
-        bezel={30}
-        scale={96}
+        radius={12}
+        bezel={20}
+        scale={76}
         tint="default"
         className="flex h-full w-full flex-col overflow-hidden"
       >
-        <SidebarHeader className="border-b border-border/50 px-3 py-3.5">
+        <SidebarHeader className="border-b border-border/50 py-3.5">
           <Link
             href={APP_ROUTES.QUESTS}
             prefetch={false}
@@ -109,7 +123,7 @@ export function AppSidebar() {
           </Link>
         </SidebarHeader>
 
-        <SidebarContent className="px-2 py-3">
+        <SidebarContent className="py-3">
           <SidebarGroup>
             <SidebarGroupLabel className="text-muted-foreground">
               Workspace
@@ -153,6 +167,17 @@ export function AppSidebar() {
                         <Icon className="size-4" aria-hidden="true" />
                         <span>{item.label}</span>
                       </SidebarMenuButton>
+                      {item.showTrashBadge && trashItems.length > 0 && (
+                        <SidebarMenuBadge
+                          className={
+                            active
+                              ? "text-[11px] font-medium text-primary-foreground/90"
+                              : "text-[11px] font-medium text-muted-foreground"
+                          }
+                        >
+                          {trashItems.length}
+                        </SidebarMenuBadge>
+                      )}
                     </SidebarMenuItem>
                   );
                 })}

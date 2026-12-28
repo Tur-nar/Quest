@@ -56,7 +56,8 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   UserSettings: 'UserSettings',
-  Category: 'Category'
+  Category: 'Category',
+  Quest: 'Quest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -153,6 +154,28 @@ export const CategoryScalarFieldEnum = {
 } as const
 
 export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const QuestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  parentId: 'parentId',
+  categoryId: 'categoryId',
+  title: 'title',
+  description: 'description',
+  type: 'type',
+  status: 'status',
+  timesPerWeek: 'timesPerWeek',
+  reminderTime: 'reminderTime',
+  doneOn: 'doneOn',
+  sortOrder: 'sortOrder',
+  deletedAt: 'deletedAt',
+  deletedBatchId: 'deletedBatchId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuestScalarFieldEnum = (typeof QuestScalarFieldEnum)[keyof typeof QuestScalarFieldEnum]
 
 
 export const SortOrder = {

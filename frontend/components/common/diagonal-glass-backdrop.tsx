@@ -34,7 +34,7 @@ export function DiagonalGlassBackdrop({ side }: DiagonalGlassBackdropProps) {
         className="absolute -inset-y-20 left-1/2 w-[72vw] max-w-[920px] -translate-x-1/2 will-change-transform"
       >
         <LiquidGlass
-          radius={56}
+          radius={24}
           bezel={56}
           scale={140}
           tint="default"
@@ -50,7 +50,7 @@ export function DiagonalGlassBackdrop({ side }: DiagonalGlassBackdropProps) {
         className="absolute -inset-y-20 left-1/2 hidden w-[22vw] max-w-[300px] -translate-x-1/2 will-change-transform sm:block"
       >
         <LiquidGlass
-          radius={44}
+          radius={20}
           bezel={40}
           scale={115}
           tint="accent"

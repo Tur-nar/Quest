@@ -1,7 +1,7 @@
 # 0001. Authentication and onboarding with Better Auth
 
 **Date**: 2026-12-27
-**Status**: In Progress
+**Status**: Done
 
 ## Summary
 

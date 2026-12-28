@@ -9,7 +9,19 @@
 * 🟢 You can import this file directly.
 */
 
+export const QuestType = {
+  ONCE: 'ONCE',
+  GROWTH: 'GROWTH',
+  REPEAT: 'REPEAT'
+} as const
+
+export type QuestType = (typeof QuestType)[keyof typeof QuestType]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const QuestStatus = {
+  ACTIVE: 'ACTIVE',
+  PAUSED: 'PAUSED',
+  DONE: 'DONE'
+} as const
+
+export type QuestStatus = (typeof QuestStatus)[keyof typeof QuestStatus]

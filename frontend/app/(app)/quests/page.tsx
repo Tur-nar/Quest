@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { QuestsPlaceholderView } from "@/components/quests/quests-placeholder-view";
+import { QuestsWorkspaceView } from "@/components/quests/quests-workspace-view";
 
 export const metadata: Metadata = {
   title: "Quests · Quest",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function QuestsPage() {
   return (
     <Suspense>
-      <QuestsPlaceholderView />
+      <QuestsWorkspaceView />
     </Suspense>
   );
 }
