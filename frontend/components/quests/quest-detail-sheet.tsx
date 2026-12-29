@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
@@ -16,6 +16,14 @@ import {
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -37,6 +45,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { useQuestDetail, useUpdateQuest } from "@/hooks/quests/use-quests";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   isValidCalendarDate,
   questStatusSchema,
@@ -121,6 +130,7 @@ export function QuestDetailSheet({
   onMove,
   onDelete,
 }: QuestDetailSheetProps) {
+  const isMobile = useIsMobile();
   const { mutate: updateQuest, isPending } = useUpdateQuest();
   const { data: detail } = useQuestDetail(open && quest ? quest.id : null);
 
@@ -138,10 +148,17 @@ export function QuestDetailSheet({
     },
   });
 
+  const lastResetQuestIdRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (!quest || !open) {
+    if (!open || !quest) {
+      lastResetQuestIdRef.current = null;
       return;
     }
+    if (lastResetQuestIdRef.current === quest.id) {
+      return;
+    }
+    lastResetQuestIdRef.current = quest.id;
     form.reset({
       title: quest.title,
       description: quest.description ?? "",
@@ -215,347 +232,391 @@ export function QuestDetailSheet({
   const directTotal = detail?.directStepsTotal ?? 0;
   const directDone = detail?.directStepsDone ?? 0;
 
+  const progressBadge =
+    directTotal > 0 ? (
+      <Badge variant="secondary" className="rounded-full text-xs">
+        {directDone} of {directTotal} steps done
+      </Badge>
+    ) : null;
+
+  const formBody = quest ? (
+    <form
+      id="quest-detail-form"
+      onSubmit={handleSubmit}
+      className="flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-5"
+    >
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="quest-detail-title">Title</Label>
+        <Input
+          id="quest-detail-title"
+          {...form.register("title")}
+          aria-invalid={Boolean(form.formState.errors.title)}
+          placeholder="What do you want to achieve?"
+          className="bg-surface-field/85"
+        />
+        {form.formState.errors.title && (
+          <p role="alert" className="text-xs text-destructive">
+            {form.formState.errors.title.message}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="quest-detail-description">Notes</Label>
+        <Textarea
+          id="quest-detail-description"
+          rows={4}
+          {...form.register("description")}
+          aria-invalid={Boolean(form.formState.errors.description)}
+          placeholder="Optional context, links, or why this matters..."
+          className="resize-y bg-surface-field/85"
+        />
+        {form.formState.errors.description && (
+          <p role="alert" className="text-xs text-destructive">
+            {form.formState.errors.description.message}
+          </p>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="quest-detail-type">Type</Label>
+          <Select
+            value={watchedType}
+            onValueChange={(value) => {
+              if (
+                value === "ONCE" ||
+                value === "GROWTH" ||
+                value === "REPEAT"
+              ) {
+                form.setValue("type", value, { shouldDirty: true });
+              }
+            }}
+          >
+            <SelectTrigger
+              id="quest-detail-type"
+              className="bg-surface-field/85"
+            >
+              <SelectValue>
+                {watchedType === "ONCE"
+                  ? "Once"
+                  : watchedType === "GROWTH"
+                    ? "Growth"
+                    : "Repeat"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ONCE">Once</SelectItem>
+              <SelectItem value="GROWTH">Growth</SelectItem>
+              <SelectItem value="REPEAT">Repeat</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="quest-detail-status">Status</Label>
+          <Select
+            value={watchedStatus}
+            onValueChange={(value) => {
+              if (
+                value === "ACTIVE" ||
+                value === "PAUSED" ||
+                value === "DONE"
+              ) {
+                form.setValue("status", value, { shouldDirty: true });
+              }
+            }}
+          >
+            <SelectTrigger
+              id="quest-detail-status"
+              className="bg-surface-field/85"
+            >
+              <SelectValue>
+                {watchedStatus === "ACTIVE"
+                  ? "Active"
+                  : watchedStatus === "PAUSED"
+                    ? "Paused"
+                    : "Done"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ACTIVE">Active</SelectItem>
+              <SelectItem value="PAUSED">Paused</SelectItem>
+              <SelectItem value="DONE">Done</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <AnimatePresence initial={false}>
+        {watchedType === "REPEAT" && (
+          <motion.div
+            key="repeat-fields"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-border/55 bg-foreground/3 p-3.5 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <Label
+                  htmlFor="quest-detail-times-per-week"
+                  className="flex items-center gap-1.5 text-xs"
+                >
+                  <RepeatIcon
+                    className="size-3.5 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  Times per week
+                </Label>
+                <Input
+                  id="quest-detail-times-per-week"
+                  type="number"
+                  min={1}
+                  max={7}
+                  step={1}
+                  {...form.register("timesPerWeek")}
+                  aria-invalid={Boolean(form.formState.errors.timesPerWeek)}
+                  className="bg-surface-field/85"
+                />
+                {form.formState.errors.timesPerWeek && (
+                  <p role="alert" className="text-xs text-destructive">
+                    {form.formState.errors.timesPerWeek.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Label
+                  htmlFor="quest-detail-reminder-time"
+                  className="flex items-center gap-1.5 text-xs"
+                >
+                  <ClockIcon
+                    className="size-3.5 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  Reminder (HH:mm)
+                </Label>
+                <Input
+                  id="quest-detail-reminder-time"
+                  type="time"
+                  {...form.register("reminderTime")}
+                  aria-invalid={Boolean(form.formState.errors.reminderTime)}
+                  className="bg-surface-field/85"
+                />
+                {form.formState.errors.reminderTime && (
+                  <p role="alert" className="text-xs text-destructive">
+                    {form.formState.errors.reminderTime.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {watchedStatus === "DONE" && (
+          <motion.div
+            key="done-on-field"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="flex flex-col gap-2 rounded-xl border border-success/35 bg-success/6 p-3.5">
+              <Label
+                htmlFor="quest-detail-done-on"
+                className="flex items-center gap-1.5 text-xs"
+              >
+                <CalendarIcon
+                  className="size-3.5 text-success"
+                  aria-hidden="true"
+                />
+                Completed date
+              </Label>
+              <Input
+                id="quest-detail-done-on"
+                type="date"
+                {...form.register("doneOn")}
+                aria-invalid={Boolean(form.formState.errors.doneOn)}
+                className="bg-surface-field/85"
+              />
+              <p className="text-xs text-muted-foreground">
+                Leave blank to use today in your timezone.
+              </p>
+              {form.formState.errors.doneOn && (
+                <p role="alert" className="text-xs text-destructive">
+                  {form.formState.errors.doneOn.message}
+                </p>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="quest-detail-category">Category</Label>
+        <Select
+          value={watchedCategoryId}
+          onValueChange={(value) => {
+            if (typeof value === "string") {
+              form.setValue("categoryId", value, { shouldDirty: true });
+            }
+          }}
+        >
+          <SelectTrigger
+            id="quest-detail-category"
+            className="bg-surface-field/85"
+          >
+            <SelectValue placeholder="Uncategorized">
+              {categoryLabel}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NONE_CATEGORY_VALUE}>Uncategorized</SelectItem>
+            {categories.map((category) => (
+              <SelectItem key={category.id} value={category.id}>
+                <span className="flex items-center gap-2">
+                  <span
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: category.color }}
+                    aria-hidden="true"
+                  />
+                  <span>{category.name}</span>
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Separator className="bg-border/45" />
+
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-medium text-muted-foreground">
+          Quick actions
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="bg-surface-field/60"
+            onClick={() => {
+              onOpenChange(false);
+              onAddStep(quest.id);
+            }}
+          >
+            <PlusIcon className="size-3.5" aria-hidden="true" />
+            Add step
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="bg-surface-field/60"
+            onClick={() => {
+              onOpenChange(false);
+              onMove(quest);
+            }}
+          >
+            <ArrowRightLeftIcon className="size-3.5" aria-hidden="true" />
+            Move
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            onClick={() => {
+              onOpenChange(false);
+              onDelete(quest);
+            }}
+          >
+            <Trash2Icon className="size-3.5" aria-hidden="true" />
+            Delete
+          </Button>
+        </div>
+      </div>
+    </form>
+  ) : null;
+
+  const footerButtons = (
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={() => onOpenChange(false)}
+        disabled={isPending}
+      >
+        Cancel
+      </Button>
+      <Button
+        type="submit"
+        form="quest-detail-form"
+        disabled={isPending}
+      >
+        {isPending && (
+          <Loader2Icon
+            className="size-3.5 animate-spin"
+            aria-hidden="true"
+          />
+        )}
+        Save changes
+      </Button>
+    </>
+  );
+
+  if (isMobile) {
+    return (
+      <Drawer
+        open={open}
+        onOpenChange={onOpenChange}
+        showSwipeHandle
+        swipeDirection="down"
+      >
+        <DrawerContent variant="liquid">
+          <DrawerHeader className="border-b border-border/45 px-5 py-3 text-left">
+            <div className="flex flex-wrap items-center gap-2">
+              <DrawerTitle className="truncate">Edit quest</DrawerTitle>
+              {progressBadge}
+            </div>
+            <DrawerDescription>
+              Update details, schedule, category, or organize nested steps.
+            </DrawerDescription>
+          </DrawerHeader>
+
+          {formBody}
+
+          <DrawerFooter className="flex-row items-center justify-end gap-2 px-5">
+            {footerButtons}
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="flex w-full flex-col gap-0 border-l border-border/60 bg-popover/95 p-0 backdrop-blur-xl sm:max-w-md"
+        variant="liquid"
+        className="sm:max-w-md"
       >
-        <SheetHeader className="border-b border-border/50 px-5 py-4 pr-12">
+        <SheetHeader className="border-b border-border/45 px-5 py-4 pr-12">
           <div className="flex items-center gap-2">
             <SheetTitle className="truncate">Edit quest</SheetTitle>
-            {directTotal > 0 && (
-              <Badge variant="secondary" className="rounded-full text-xs">
-                {directDone} of {directTotal} steps done
-              </Badge>
-            )}
+            {progressBadge}
           </div>
           <SheetDescription>
             Update details, schedule, category, or organize nested steps.
           </SheetDescription>
         </SheetHeader>
 
-        {quest && (
-          <form
-            id="quest-detail-form"
-            onSubmit={handleSubmit}
-            className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5"
-          >
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="quest-detail-title">Title</Label>
-              <Input
-                id="quest-detail-title"
-                {...form.register("title")}
-                aria-invalid={Boolean(form.formState.errors.title)}
-                placeholder="What do you want to achieve?"
-              />
-              {form.formState.errors.title && (
-                <p role="alert" className="text-xs text-destructive">
-                  {form.formState.errors.title.message}
-                </p>
-              )}
-            </div>
+        {formBody}
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="quest-detail-description">Notes</Label>
-              <Textarea
-                id="quest-detail-description"
-                rows={4}
-                {...form.register("description")}
-                aria-invalid={Boolean(form.formState.errors.description)}
-                placeholder="Optional context, links, or why this matters..."
-                className="resize-y"
-              />
-              {form.formState.errors.description && (
-                <p role="alert" className="text-xs text-destructive">
-                  {form.formState.errors.description.message}
-                </p>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="quest-detail-type">Type</Label>
-                <Select
-                  value={watchedType}
-                  onValueChange={(value) => {
-                    if (
-                      value === "ONCE" ||
-                      value === "GROWTH" ||
-                      value === "REPEAT"
-                    ) {
-                      form.setValue("type", value, { shouldDirty: true });
-                    }
-                  }}
-                >
-                  <SelectTrigger id="quest-detail-type">
-                    <SelectValue>
-                      {watchedType === "ONCE"
-                        ? "Once"
-                        : watchedType === "GROWTH"
-                          ? "Growth"
-                          : "Repeat"}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ONCE">Once</SelectItem>
-                    <SelectItem value="GROWTH">Growth</SelectItem>
-                    <SelectItem value="REPEAT">Repeat</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="quest-detail-status">Status</Label>
-                <Select
-                  value={watchedStatus}
-                  onValueChange={(value) => {
-                    if (
-                      value === "ACTIVE" ||
-                      value === "PAUSED" ||
-                      value === "DONE"
-                    ) {
-                      form.setValue("status", value, { shouldDirty: true });
-                    }
-                  }}
-                >
-                  <SelectTrigger id="quest-detail-status">
-                    <SelectValue>
-                      {watchedStatus === "ACTIVE"
-                        ? "Active"
-                        : watchedStatus === "PAUSED"
-                          ? "Paused"
-                          : "Done"}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ACTIVE">Active</SelectItem>
-                    <SelectItem value="PAUSED">Paused</SelectItem>
-                    <SelectItem value="DONE">Done</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <AnimatePresence initial={false}>
-              {watchedType === "REPEAT" && (
-                <motion.div
-                  key="repeat-fields"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden"
-                >
-                  <div className="grid grid-cols-1 gap-4 rounded-xl border border-border/60 bg-muted/35 p-3.5 sm:grid-cols-2">
-                    <div className="flex flex-col gap-2">
-                      <Label
-                        htmlFor="quest-detail-times-per-week"
-                        className="flex items-center gap-1.5 text-xs"
-                      >
-                        <RepeatIcon
-                          className="size-3.5 text-muted-foreground"
-                          aria-hidden="true"
-                        />
-                        Times per week
-                      </Label>
-                      <Input
-                        id="quest-detail-times-per-week"
-                        type="number"
-                        min={1}
-                        max={7}
-                        step={1}
-                        {...form.register("timesPerWeek")}
-                        aria-invalid={Boolean(
-                          form.formState.errors.timesPerWeek,
-                        )}
-                      />
-                      {form.formState.errors.timesPerWeek && (
-                        <p role="alert" className="text-xs text-destructive">
-                          {form.formState.errors.timesPerWeek.message}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <Label
-                        htmlFor="quest-detail-reminder-time"
-                        className="flex items-center gap-1.5 text-xs"
-                      >
-                        <ClockIcon
-                          className="size-3.5 text-muted-foreground"
-                          aria-hidden="true"
-                        />
-                        Reminder (HH:mm)
-                      </Label>
-                      <Input
-                        id="quest-detail-reminder-time"
-                        type="time"
-                        {...form.register("reminderTime")}
-                        aria-invalid={Boolean(
-                          form.formState.errors.reminderTime,
-                        )}
-                      />
-                      {form.formState.errors.reminderTime && (
-                        <p role="alert" className="text-xs text-destructive">
-                          {form.formState.errors.reminderTime.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <AnimatePresence initial={false}>
-              {watchedStatus === "DONE" && (
-                <motion.div
-                  key="done-on-field"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden"
-                >
-                  <div className="flex flex-col gap-2 rounded-xl border border-success/35 bg-success/[0.06] p-3.5">
-                    <Label
-                      htmlFor="quest-detail-done-on"
-                      className="flex items-center gap-1.5 text-xs"
-                    >
-                      <CalendarIcon
-                        className="size-3.5 text-success"
-                        aria-hidden="true"
-                      />
-                      Completed date
-                    </Label>
-                    <Input
-                      id="quest-detail-done-on"
-                      type="date"
-                      {...form.register("doneOn")}
-                      aria-invalid={Boolean(form.formState.errors.doneOn)}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Leave blank to use today in your timezone.
-                    </p>
-                    {form.formState.errors.doneOn && (
-                      <p role="alert" className="text-xs text-destructive">
-                        {form.formState.errors.doneOn.message}
-                      </p>
-                    )}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="quest-detail-category">Category</Label>
-              <Select
-                value={watchedCategoryId}
-                onValueChange={(value) => {
-                  if (typeof value === "string") {
-                    form.setValue("categoryId", value, { shouldDirty: true });
-                  }
-                }}
-              >
-                <SelectTrigger id="quest-detail-category">
-                  <SelectValue placeholder="Uncategorized">
-                    {categoryLabel}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE_CATEGORY_VALUE}>
-                    Uncategorized
-                  </SelectItem>
-                  {categories.map((category) => (
-                    <SelectItem key={category.id} value={category.id}>
-                      <span className="flex items-center gap-2">
-                        <span
-                          className="size-2.5 shrink-0 rounded-full"
-                          style={{ backgroundColor: category.color }}
-                          aria-hidden="true"
-                        />
-                        <span>{category.name}</span>
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Separator />
-
-            <div className="flex flex-col gap-2">
-              <p className="text-xs font-medium text-muted-foreground">
-                Quick actions
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="gap-1.5 rounded-full"
-                  onClick={() => {
-                    onOpenChange(false);
-                    onAddStep(quest.id);
-                  }}
-                >
-                  <PlusIcon className="size-3.5" aria-hidden="true" />
-                  Add step
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="gap-1.5 rounded-full"
-                  onClick={() => {
-                    onOpenChange(false);
-                    onMove(quest);
-                  }}
-                >
-                  <ArrowRightLeftIcon className="size-3.5" aria-hidden="true" />
-                  Move
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="gap-1.5 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  onClick={() => {
-                    onOpenChange(false);
-                    onDelete(quest);
-                  }}
-                >
-                  <Trash2Icon className="size-3.5" aria-hidden="true" />
-                  Delete
-                </Button>
-              </div>
-            </div>
-          </form>
-        )}
-
-        <SheetFooter className="flex-row items-center justify-end gap-2 border-t border-border/50 px-5 py-3.5">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => onOpenChange(false)}
-            disabled={isPending}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            form="quest-detail-form"
-            disabled={isPending}
-            className="gap-1.5 rounded-full px-5"
-          >
-            {isPending && (
-              <Loader2Icon
-                className="size-3.5 animate-spin"
-                aria-hidden="true"
-              />
-            )}
-            Save changes
-          </Button>
+        <SheetFooter className="flex-row items-center justify-end gap-2 px-5 py-3.5">
+          {footerButtons}
         </SheetFooter>
       </SheetContent>
     </Sheet>

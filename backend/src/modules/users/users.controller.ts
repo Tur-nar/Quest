@@ -1,5 +1,14 @@
-import { Body, Controller, Get, HttpCode, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
+import { VerifiedEmailGuard } from '../../common/guards/verified-email.guard';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import {
   type OnboardingInput,
@@ -20,14 +29,20 @@ export class UsersController {
 
   @Post('onboarding')
   @HttpCode(200)
+  @UseGuards(VerifiedEmailGuard)
   completeOnboarding(
     @Session() session: UserSession,
     @Body(new ZodValidationPipe(onboardingSchema)) body: OnboardingInput,
   ) {
-    return this.usersService.completeOnboarding(session.user.id, body);
+    return this.usersService.completeOnboarding(
+      session.user.id,
+      body,
+      session.session.token,
+    );
   }
 
   @Patch('settings')
+  @UseGuards(VerifiedEmailGuard)
   updateSettings(
     @Session() session: UserSession,
     @Body(new ZodValidationPipe(updateSettingsSchema))

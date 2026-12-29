@@ -2,6 +2,7 @@ import * as React from "react"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
+import { LiquidGlass } from "@/components/common/liquid-glass"
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
@@ -18,14 +19,42 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
 
 function PaginationContent({
   className,
+  variant = "liquid",
+  children,
   ...props
-}: React.ComponentProps<"ul">) {
+}: React.ComponentProps<"ul"> & {
+  variant?: "default" | "liquid"
+}) {
+  if (variant === "liquid") {
+    return (
+      <LiquidGlass
+        radius={12}
+        bezel={16}
+        scale={52}
+        tint="subtle"
+        className="inline-flex items-center overflow-hidden p-1"
+      >
+        <ul
+          data-slot="pagination-content"
+          data-variant="liquid"
+          className={cn("flex items-center gap-0.5", className)}
+          {...props}
+        >
+          {children}
+        </ul>
+      </LiquidGlass>
+    )
+  }
+
   return (
     <ul
       data-slot="pagination-content"
+      data-variant="default"
       className={cn("flex items-center gap-0.5", className)}
       {...props}
-    />
+    >
+      {children}
+    </ul>
   )
 }
 

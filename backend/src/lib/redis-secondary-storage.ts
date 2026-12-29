@@ -124,18 +124,28 @@ export class RedisSecondaryStorage implements SecondaryStorage {
     }
   }
 
+  private isNonSessionKey(key: string): boolean {
+    return (
+      key.startsWith('verification:') ||
+      key.startsWith('revoked-sessions-before-') ||
+      key.startsWith('active-sessions-')
+    );
+  }
+
   async set(key: string, value: string, ttl?: number): Promise<void> {
     this.tombstones.delete(key);
-    const boundedTtl =
-      typeof ttl === 'number' && ttl > 0
-        ? Math.min(Math.ceil(ttl), MAX_SESSION_TTL_SECONDS)
-        : MAX_SESSION_TTL_SECONDS;
+    const hasValidTtl = typeof ttl === 'number' && ttl > 0;
+    const resolvedTtl = hasValidTtl
+      ? this.isNonSessionKey(key)
+        ? Math.ceil(ttl)
+        : Math.min(Math.ceil(ttl), MAX_SESSION_TTL_SECONDS)
+      : MAX_SESSION_TTL_SECONDS;
 
     try {
-      await this.redis.set(this.sessionKey(key), value, 'EX', boundedTtl);
+      await this.redis.set(this.sessionKey(key), value, 'EX', resolvedTtl);
     } catch (err) {
       this.warnThrottled(
-        `Redis session write failed; PostgreSQL holds durable session: ${(err as Error).message}`,
+        `Redis secondaryStorage write failed for ${this.isNonSessionKey(key) ? 'non-session' : 'session'} key; PostgreSQL remains the durable store: ${(err as Error).message}`,
       );
     }
   }
@@ -186,6 +196,39 @@ export class RedisSecondaryStorage implements SecondaryStorage {
       );
       return 1;
     }
+  }
+
+  async invalidateUserSessions(
+    userId: string,
+    currentToken?: string,
+  ): Promise<void> {
+    const tokens = new Set<string>();
+    if (currentToken) {
+      tokens.add(currentToken);
+    }
+
+    const activeRaw = await this.get(`active-sessions-${userId}`);
+    if (activeRaw) {
+      try {
+        const parsed = JSON.parse(activeRaw) as unknown;
+        if (Array.isArray(parsed)) {
+          for (const entry of parsed) {
+            if (
+              entry &&
+              typeof entry === 'object' &&
+              'token' in entry &&
+              typeof (entry as { token: unknown }).token === 'string'
+            ) {
+              tokens.add((entry as { token: string }).token);
+            }
+          }
+        }
+      } catch {
+        // Malformed cached session list; still invalidate currentToken if present.
+      }
+    }
+
+    await Promise.all(Array.from(tokens, (token) => this.delete(token)));
   }
 
   private markDeleteFailed(key: string, reason: string): void {

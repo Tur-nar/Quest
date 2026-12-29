@@ -1,7 +1,12 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { authKeys, meKeys } from "@/constants/query-keys";
+import {
+  authKeys,
+  categoryKeys,
+  meKeys,
+  questKeys,
+} from "@/constants/query-keys";
 import {
   GetAuthConfigApi,
   GetSessionApi,
@@ -73,6 +78,8 @@ export const useSignOut = () => {
     onSuccess: async () => {
       queryClient.setQueryData(authKeys.session(), null);
       queryClient.removeQueries({ queryKey: meKeys.all });
+      queryClient.removeQueries({ queryKey: questKeys.all });
+      queryClient.removeQueries({ queryKey: categoryKeys.all });
       await queryClient.invalidateQueries({ queryKey: authKeys.session() });
     },
   });
@@ -113,6 +120,8 @@ export const useResetPassword = () => {
     onSuccess: async () => {
       queryClient.setQueryData(authKeys.session(), null);
       queryClient.removeQueries({ queryKey: meKeys.all });
+      queryClient.removeQueries({ queryKey: questKeys.all });
+      queryClient.removeQueries({ queryKey: categoryKeys.all });
       await queryClient.invalidateQueries({ queryKey: authKeys.session() });
     },
   });

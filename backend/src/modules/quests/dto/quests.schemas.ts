@@ -44,7 +44,11 @@ export const doneOnSchema = z
 export const createQuestSchema = z
   .object({
     title: questTitleSchema,
-    parentId: z.string().uuid('Invalid parent identifier').nullable().optional(),
+    parentId: z
+      .string()
+      .uuid('Invalid parent identifier')
+      .nullable()
+      .optional(),
     categoryId: z
       .string()
       .uuid('Invalid category identifier')

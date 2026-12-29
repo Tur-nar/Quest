@@ -430,16 +430,15 @@ export function QuestsWorkspaceView() {
             variant="outline"
             size="sm"
             onClick={() => setCategoriesOpen(true)}
-            className="h-9 gap-1.5 rounded-full border-border/70 bg-surface-field/80 px-4 backdrop-blur-md"
+            className="h-9 gap-1.5 rounded-md border-border/70 bg-surface-field/80 px-4 backdrop-blur-md text-xs"
           >
             <TagIcon className="size-3.5" aria-hidden="true" />
             Manage Categories
           </Button>
           <Button
             type="button"
-            size="sm"
             onClick={handleStartAddQuest}
-            className="h-9 gap-1.5 rounded-full px-4 shadow-sm"
+            className="shadow-sm"
           >
             <PlusIcon className="size-4" aria-hidden="true" />
             New Quest
@@ -497,15 +496,15 @@ export function QuestsWorkspaceView() {
                       paddingLeft: index === 1 || index === 2 ? 48 : 16,
                     }}
                   >
-                    <Skeleton className="size-5 rounded-full" />
-                    <Skeleton className="h-4 flex-1 max-w-64 rounded-full" />
-                    <Skeleton className="h-5 w-14 rounded-full" />
+                    <Skeleton className="size-5 rounded-md" />
+                    <Skeleton className="h-4 flex-1 max-w-64 rounded-md" />
+                    <Skeleton className="h-5 w-14 rounded-md" />
                   </div>
                 ))}
               </div>
             ) : isQuestsError ? (
               <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-                <span className="flex size-11 items-center justify-center rounded-full bg-destructive/12 text-destructive">
+                <span className="flex size-11 items-center justify-center rounded-md bg-destructive/12 text-destructive">
                   <AlertCircleIcon className="size-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -523,7 +522,7 @@ export function QuestsWorkspaceView() {
                   variant="outline"
                   size="sm"
                   onClick={() => refetchQuests()}
-                  className="gap-1.5 rounded-full"
+                  className="gap-1.5"
                 >
                   <RefreshCwIcon className="size-3.5" aria-hidden="true" />
                   Retry
@@ -552,7 +551,7 @@ export function QuestsWorkspaceView() {
                   type="button"
                   size="sm"
                   onClick={handleStartAddQuest}
-                  className="gap-1.5 rounded-full px-5"
+                  className="gap-1.5 rounded-md px-5"
                 >
                   <PlusIcon className="size-4" aria-hidden="true" />
                   Create your first Quest
@@ -571,7 +570,7 @@ export function QuestsWorkspaceView() {
                   variant="outline"
                   size="sm"
                   onClick={() => setFilters(DEFAULT_QUEST_FILTERS)}
-                  className="rounded-full"
+                  className="rounded-md"
                 >
                   Clear filters
                 </Button>

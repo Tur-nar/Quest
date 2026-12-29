@@ -30,6 +30,8 @@ export interface LiquidGlassProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const RESIZE_DEBOUNCE_MS = 120;
+const MAX_MAP_DIMENSION = 256;
+const DISPLACEMENT_MAP_CACHE = new Map<string, string>();
 
 interface NavigatorUADataBrand {
   brand: string;
@@ -58,6 +60,8 @@ function prefersReducedTransparencyOrHighContrast(): boolean {
  * Generates an sRGB displacement map from a signed distance field to a rounded
  * rectangle, matching docs/liquid-glass.md (squared falloff along the bezel so
  * the middle stays flat and the strongest bend sits right at the rim).
+ * Downscales large surfaces proportionally and caches results to keep the
+ * Chromium main thread responsive.
  */
 function makeDisplacementMap(
   width: number,
@@ -65,9 +69,17 @@ function makeDisplacementMap(
   radius: number,
   bezel: number,
 ): string | null {
-  const w = Math.max(2, Math.round(width));
-  const h = Math.max(2, Math.round(height));
-  const r = Math.min(radius, w / 2, h / 2);
+  const rawW = Math.max(2, Math.round(width));
+  const rawH = Math.max(2, Math.round(height));
+  const downsample = Math.min(1, MAX_MAP_DIMENSION / Math.max(rawW, rawH));
+  const w = Math.max(2, Math.round(rawW * downsample));
+  const h = Math.max(2, Math.round(rawH * downsample));
+  const r = Math.min(radius * downsample, w / 2, h / 2);
+  const b = Math.max(1, bezel * downsample);
+
+  const cacheKey = `${w}x${h}:${Math.round(r)}:${Math.round(b)}`;
+  const cached = DISPLACEMENT_MAP_CACHE.get(cacheKey);
+  if (cached) return cached;
 
   const canvas = document.createElement("canvas");
   canvas.width = w;
@@ -93,11 +105,11 @@ function makeDisplacementMap(
       const inset = -sdf(x, y); // distance in from the edge
       let dx = 0;
       let dy = 0;
-      if (inset > 0 && inset < bezel) {
+      if (inset > 0 && inset < b) {
         const nx = sdf(x + 1, y) - sdf(x - 1, y); // gradient points outward
         const ny = sdf(x, y + 1) - sdf(x, y - 1);
         const len = Math.hypot(nx, ny) || 1;
-        const t = 1 - inset / bezel; // 1 at the rim, 0 where the flat top starts
+        const t = 1 - inset / b; // 1 at the rim, 0 where the flat top starts
         const strength = t * t;
         dx = (-nx / len) * strength; // sample toward the center near the rim
         dy = (-ny / len) * strength;
@@ -111,7 +123,13 @@ function makeDisplacementMap(
   }
 
   ctx.putImageData(img, 0, 0);
-  return canvas.toDataURL();
+  const dataUrl = canvas.toDataURL();
+  if (DISPLACEMENT_MAP_CACHE.size > 64) {
+    const oldest = DISPLACEMENT_MAP_CACHE.keys().next();
+    if (!oldest.done) DISPLACEMENT_MAP_CACHE.delete(oldest.value);
+  }
+  DISPLACEMENT_MAP_CACHE.set(cacheKey, dataUrl);
+  return dataUrl;
 }
 
 export function LiquidGlass({

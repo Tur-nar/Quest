@@ -8,6 +8,7 @@ import {
   STARTER_CATEGORIES,
 } from '../../common/constants/starter-categories';
 import { PrismaService } from '../../lib/prisma/prisma.service';
+import { RedisService } from '../../lib/redis/redis.service';
 import type { OnboardingInput, UpdateSettingsInput } from './dto/users.schemas';
 
 export interface MeResponse {
@@ -29,7 +30,10 @@ export interface MeResponse {
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redisService: RedisService,
+  ) {}
 
   async getMe(userId: string): Promise<MeResponse> {
     const user = await this.prisma.user.findUnique({
@@ -85,7 +89,11 @@ export class UsersService {
     return response;
   }
 
-  async completeOnboarding(userId: string, input: OnboardingInput) {
+  async completeOnboarding(
+    userId: string,
+    input: OnboardingInput,
+    sessionToken?: string,
+  ) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, emailVerified: true, onboarded: true },
@@ -95,14 +103,17 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
     if (!user.emailVerified) {
-      throw new ForbiddenException(
-        'Please verify your email address before finishing setup.',
-      );
+      throw new ForbiddenException({
+        code: 'EMAIL_NOT_VERIFIED',
+        message: 'Please verify your email address before finishing setup.',
+      });
     }
 
     const dedupedCategories = deduplicateCategories(input.categories);
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${userId}::text, 0::bigint))`;
+
       const fresh = await tx.user.findUnique({
         where: { id: userId },
         select: {
@@ -154,6 +165,7 @@ export class UsersService {
             name: cat.name,
             color: cat.color,
           })),
+          skipDuplicates: true,
         });
       }
 
@@ -174,6 +186,12 @@ export class UsersService {
         categories,
       };
     });
+
+    await this.redisService
+      .getSessionStorage()
+      .invalidateUserSessions(userId, sessionToken);
+
+    return result;
   }
 
   async updateSettings(userId: string, input: UpdateSettingsInput) {
@@ -186,9 +204,10 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
     if (!user.emailVerified) {
-      throw new ForbiddenException(
-        'Please verify your email address before updating settings.',
-      );
+      throw new ForbiddenException({
+        code: 'EMAIL_NOT_VERIFIED',
+        message: 'Please verify your email address before updating settings.',
+      });
     }
 
     return this.prisma.userSettings.upsert({

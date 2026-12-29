@@ -32,7 +32,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/20 duration-150 supports-backdrop-filter:backdrop-blur-[2px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/35 duration-150 supports-backdrop-filter:backdrop-blur-[2px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -74,7 +74,7 @@ function DialogContent({
           data-slot="dialog-content"
           data-variant="liquid"
           className={cn(
-            "group/dialog-content fixed top-1/2 left-1/2 z-50 w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-transparent text-sm text-popover-foreground outline-none duration-150 sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "group/dialog-content fixed top-1/2 left-1/2 z-50 w-full backdrop-blur-[2px] max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-transparent text-sm text-popover-foreground outline-none duration-150 sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className
           )}
           {...props}
@@ -135,7 +135,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end group-data-[variant=liquid]/dialog-content:-mx-5 group-data-[variant=liquid]/dialog-content:-mb-5 group-data-[variant=liquid]/dialog-content:rounded-b-xl group-data-[variant=liquid]/dialog-content:border-border/45 group-data-[variant=liquid]/dialog-content:bg-foreground/[0.03] group-data-[variant=liquid]/dialog-content:px-5 group-data-[variant=liquid]/dialog-content:py-4",
+        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end group-data-[variant=liquid]/dialog-content:-mx-5 group-data-[variant=liquid]/dialog-content:-mb-5 group-data-[variant=liquid]/dialog-content:rounded-b-xl group-data-[variant=liquid]/dialog-content:border-border/45 group-data-[variant=liquid]/dialog-content:bg-foreground/3 group-data-[variant=liquid]/dialog-content:px-5 group-data-[variant=liquid]/dialog-content:py-4",
         className
       )}
       {...props}

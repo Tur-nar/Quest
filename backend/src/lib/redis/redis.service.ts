@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 import type { AppEnv } from '../env';
+import { RedisSecondaryStorage } from '../redis-secondary-storage';
 
 const WARNING_THROTTLE_MS = 60_000;
 
@@ -9,6 +10,7 @@ const WARNING_THROTTLE_MS = 60_000;
 export class RedisService implements OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
   private readonly client: Redis;
+  private readonly sessionStorage: RedisSecondaryStorage;
   private lastWarningAt = 0;
 
   constructor(config: ConfigService<AppEnv, true>) {
@@ -16,10 +18,15 @@ export class RedisService implements OnModuleDestroy {
     this.client = createFailFastRedisClient(redisUrl, (err) => {
       this.warnThrottled(`Redis error: ${err.message}`);
     });
+    this.sessionStorage = new RedisSecondaryStorage(this.client);
   }
 
   getClient(): Redis {
     return this.client;
+  }
+
+  getSessionStorage(): RedisSecondaryStorage {
+    return this.sessionStorage;
   }
 
   warnThrottled(message: string): void {

@@ -223,13 +223,15 @@ function OnboardingForm() {
             {resolvedItems.map((item) => (
               <Button
                 key={item.name}
-                variant={"outline"}
+                type="button"
+                variant="outline"
                 aria-pressed={item.selected}
                 onClick={() => handleToggle(item.name)}
                 className={cn(
-                  "h-auto min-h-10 gap-2 whitespace-normal rounded-full px-3.5 text-sm font-medium backdrop-blur-md",
-                  !item.selected &&
-                  "bg-surface-field text-muted-foreground hover:text-foreground dark:bg-surface-field",
+                  "h-auto min-h-10 gap-2 whitespace-normal rounded-full px-3.5 text-sm font-medium backdrop-blur-md transition-colors",
+                  item.selected
+                    ? "border-primary/60 bg-primary/12 text-foreground hover:bg-primary/18 dark:border-primary/70 dark:bg-primary/18"
+                    : "bg-surface-field text-muted-foreground opacity-75 hover:text-foreground hover:opacity-100 dark:bg-surface-field",
                 )}
               >
                 <span
@@ -237,13 +239,13 @@ function OnboardingForm() {
                   className="size-2.5 rounded-full"
                   style={{
                     backgroundColor: item.selected
-                      ? "currentColor"
-                      : item.color,
+                      ? item.color
+                      : "currentColor",
                   }}
                 />
                 {item.name}
-                {!item.selected && (
-                  <Check className="size-3.5" aria-hidden="true" />
+                {item.selected && (
+                  <Check className="size-3.5 text-primary" aria-hidden="true" />
                 )}
               </Button>
             ))}

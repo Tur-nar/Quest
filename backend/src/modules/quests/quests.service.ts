@@ -109,7 +109,9 @@ function parseUtcMidnight(value: string): Date {
   return new Date(`${value}T00:00:00.000Z`);
 }
 
-export function getTodayDateString(timeZone: string | null | undefined): string {
+export function getTodayDateString(
+  timeZone: string | null | undefined,
+): string {
   const candidate = timeZone && timeZone.trim() ? timeZone : DEFAULT_TIMEZONE;
   try {
     return new Intl.DateTimeFormat('en-CA', {
@@ -182,8 +184,11 @@ export class QuestsService {
   ): Promise<{ id: string; parentId: string | null; sortOrder: number }[]> {
     const changedIds: string[] = [];
     const changedSortOrders: number[] = [];
-    const affected: { id: string; parentId: string | null; sortOrder: number }[] =
-      [];
+    const affected: {
+      id: string;
+      parentId: string | null;
+      sortOrder: number;
+    }[] = [];
 
     for (let index = 0; index < orderedSiblings.length; index += 1) {
       const sibling = orderedSiblings[index];
@@ -330,6 +335,8 @@ export class QuestsService {
     input: UpdateQuestInput,
   ): Promise<QuestDto> {
     return this.prisma.$transaction(async (tx) => {
+      await this.lockUserTree(tx, userId);
+
       const existing = await tx.quest.findFirst({
         where: { id, userId, deletedAt: null },
         select: QUEST_SELECT,
@@ -762,7 +769,8 @@ export class QuestsService {
         if (parent && parent.deletedBatchId === target.deletedBatchId) {
           throw new ConflictException({
             code: 'NOT_BATCH_ROOT',
-            message: 'Restore the parent quest that was deleted with this step.',
+            message:
+              'Restore the parent quest that was deleted with this step.',
           });
         }
 

@@ -48,20 +48,28 @@ export class MailService {
       return;
     }
 
-    const { error } = await this.resend.emails.send(
-      {
-        from: this.from,
-        to: [payload.to],
-        subject: 'Verify your Quest email',
-        html: renderVerificationEmailHtml(payload.name, payload.verifyUrl),
-      },
-      {
-        idempotencyKey: `verify-email/${payload.userId}/${Date.now().toString(36)}`,
-      },
-    );
+    try {
+      const { error } = await this.resend.emails.send(
+        {
+          from: this.from,
+          to: [payload.to],
+          subject: 'Verify your Quest email',
+          html: renderVerificationEmailHtml(payload.name, payload.verifyUrl),
+        },
+        {
+          idempotencyKey: `verify-email/${payload.userId}/${Date.now().toString(36)}`,
+        },
+      );
 
-    if (error) {
-      // Sign up must still succeed so users can retry from /verify-email.
+      if (error) {
+        // Sign up must still succeed so users can retry from /verify-email.
+        this.logger.error(
+          `Failed to send verification email: ${error.message} (${error.name})`,
+        );
+      }
+    } catch (err) {
+      // Sign up must still succeed even if the Resend SDK or network throws.
+      const error = err instanceof Error ? err : new Error(String(err));
       this.logger.error(
         `Failed to send verification email: ${error.message} (${error.name})`,
       );

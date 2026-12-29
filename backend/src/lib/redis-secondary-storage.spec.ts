@@ -8,6 +8,7 @@ import {
 class FakeRedis extends EventEmitter {
   fail = false;
   store = new Map<string, string>();
+  ttls = new Map<string, number>();
   epoch = 0;
 
   get(key: string): Promise<string | null> {
@@ -16,14 +17,18 @@ class FakeRedis extends EventEmitter {
     return Promise.resolve(this.store.get(key) ?? null);
   }
 
-  set(key: string, value: string): Promise<'OK'> {
+  set(key: string, value: string, _mode?: string, ttl?: number): Promise<'OK'> {
     if (this.fail) return Promise.reject(new Error('redis down'));
     this.store.set(key, value);
+    if (typeof ttl === 'number') {
+      this.ttls.set(key, ttl);
+    }
     return Promise.resolve('OK');
   }
 
   del(key: string): Promise<number> {
     if (this.fail) return Promise.reject(new Error('redis down'));
+    this.ttls.delete(key);
     return Promise.resolve(this.store.delete(key) ? 1 : 0);
   }
 
@@ -54,6 +59,23 @@ describe('RedisSecondaryStorage', () => {
     await expect(storage.get('tok-1')).resolves.toBeNull();
   });
 
+  it('clamps session token TTLs to 300s while preserving verification and revoked-before TTLs', async () => {
+    const fake = new FakeRedis();
+    const storage = new RedisSecondaryStorage(fake as unknown as Redis);
+
+    await storage.set('tok-1', '{"session":{}}', 604_800);
+    await storage.set('verification:abc', '{"value":"1"}', 86_400);
+    await storage.set('revoked-sessions-before-u1', '1234', 604_800);
+    await storage.set('active-sessions-u1', '[]', 604_800);
+
+    expect(fake.ttls.get('quest:ba:v1:tok-1')).toBe(300);
+    expect(fake.ttls.get('quest:ba:v1:verification:abc')).toBe(86_400);
+    expect(fake.ttls.get('quest:ba:v1:revoked-sessions-before-u1')).toBe(
+      604_800,
+    );
+    expect(fake.ttls.get('quest:ba:v1:active-sessions-u1')).toBe(604_800);
+  });
+
   it('tombstones failed deletes and rotates epoch on reconnect so revoked sessions stay gone', async () => {
     const fake = new FakeRedis();
     const storage = new RedisSecondaryStorage(fake as unknown as Redis);
@@ -72,6 +94,29 @@ describe('RedisSecondaryStorage', () => {
     await new Promise((r) => setTimeout(r, 10));
     expect(fake.epoch).toBeGreaterThan(1);
     expect(await storage.get('tok-1')).toBeNull();
+  });
+
+  it('invalidates current and active user sessions and tombstones on Redis failure', async () => {
+    const fake = new FakeRedis();
+    const storage = new RedisSecondaryStorage(fake as unknown as Redis);
+
+    await storage.set('tok-current', '{"user":{"onboarded":false}}', 300);
+    await storage.set('tok-other', '{"user":{"onboarded":false}}', 300);
+    await storage.set(
+      'active-sessions-u1',
+      JSON.stringify([{ token: 'tok-other', expiresAt: Date.now() + 60_000 }]),
+      604_800,
+    );
+
+    await storage.invalidateUserSessions('u1', 'tok-current');
+    expect(await storage.get('tok-current')).toBeNull();
+    expect(await storage.get('tok-other')).toBeNull();
+
+    await storage.set('tok-current', '{"user":{"onboarded":false}}', 300);
+    fake.fail = true;
+    await storage.invalidateUserSessions('u1', 'tok-current');
+    fake.fail = false;
+    expect(await storage.get('tok-current')).toBeNull();
   });
 });
 

@@ -31,13 +31,14 @@ export function DiagonalGlassBackdrop({ side }: DiagonalGlassBackdropProps) {
         animate={{ x: slabX, skewX: skew }}
         initial={false}
         transition={SLIDE_TRANSITION}
-        className="absolute -inset-y-20 left-1/2 w-[72vw] max-w-[920px] -translate-x-1/2 will-change-transform"
+        className="absolute -inset-y-20 left-1/2 w-[72vw] max-w-230 -translate-x-1/2 will-change-transform"
       >
         <LiquidGlass
           radius={24}
           bezel={56}
           scale={140}
           tint="default"
+          disableRefraction
           className="h-full w-full"
         />
       </motion.div>
@@ -47,13 +48,14 @@ export function DiagonalGlassBackdrop({ side }: DiagonalGlassBackdropProps) {
         animate={{ x: ribX, skewX: skew }}
         initial={false}
         transition={{ ...SLIDE_TRANSITION, delay: 0.04 }}
-        className="absolute -inset-y-20 left-1/2 hidden w-[22vw] max-w-[300px] -translate-x-1/2 will-change-transform sm:block"
+        className="absolute -inset-y-20 left-1/2 hidden w-[22vw] max-w-75 -translate-x-1/2 will-change-transform sm:block"
       >
         <LiquidGlass
           radius={20}
           bezel={40}
           scale={115}
           tint="accent"
+          disableRefraction
           className="h-full w-full"
         />
       </motion.div>

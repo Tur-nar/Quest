@@ -17,6 +17,8 @@
 **/.next/
 **/out/
 .vercel/
+*.tsbuildinfo
+tsconfig.tsbuildinfo
 
 # Logs
 logs

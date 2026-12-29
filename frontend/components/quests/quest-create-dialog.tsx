@@ -9,7 +9,6 @@ import {
   Loader2Icon,
   PlusIcon,
   RepeatIcon,
-  SparklesIcon,
 } from "lucide-react";
 import { cn } from "cn";
 import { z } from "zod";
@@ -179,9 +178,9 @@ export function QuestCreateDialog({
       onError: (error: Error) => {
         setSubmitError(
           error.message ||
-            (parentQuest
-              ? "Could not add step."
-              : "Could not add quest."),
+          (parentQuest
+            ? "Could not add step."
+            : "Could not add quest."),
         );
       },
     });
@@ -198,10 +197,6 @@ export function QuestCreateDialog({
       <DialogContent variant="liquid" className="sm:max-w-lg">
         <DialogHeader className="pr-8">
           <DialogTitle className="flex items-center gap-2 text-lg">
-            <SparklesIcon
-              className="size-4 text-primary"
-              aria-hidden="true"
-            />
             {parentQuest ? "Add step" : "New Quest"}
           </DialogTitle>
           <DialogDescription>
@@ -273,7 +268,7 @@ export function QuestCreateDialog({
               <div
                 role="radiogroup"
                 aria-label="Quest type"
-                className="flex h-9 items-center gap-1 rounded-full border border-border/60 bg-surface-field/70 p-0.5"
+                className="flex h-9 items-center gap-1 rounded-lg border border-border/60 bg-surface-field/70 p-0.5 px-2"
               >
                 {TYPE_OPTIONS.map((option) => {
                   const selected = watchedType === option.value;
@@ -290,7 +285,7 @@ export function QuestCreateDialog({
                         })
                       }
                       className={cn(
-                        "relative flex-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "relative flex-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         selected
                           ? "text-primary-foreground"
                           : "text-muted-foreground hover:text-foreground",
@@ -304,7 +299,7 @@ export function QuestCreateDialog({
                             stiffness: 480,
                             damping: 32,
                           }}
-                          className="absolute inset-0 rounded-full bg-primary"
+                          className="absolute inset-0 rounded-lg bg-primary"
                         />
                       )}
                       <span className="relative z-10">{option.label}</span>
@@ -363,7 +358,7 @@ export function QuestCreateDialog({
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 className="overflow-hidden"
               >
-                <div className="grid grid-cols-1 gap-4 rounded-xl border border-border/55 bg-foreground/[0.03] p-3.5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 rounded-xl border border-border/55 bg-foreground/3 p-3.5 sm:grid-cols-2">
                   <div className="flex flex-col gap-2">
                     <Label
                       htmlFor="quest-create-times-per-week"
@@ -440,7 +435,6 @@ export function QuestCreateDialog({
             variant="ghost"
             onClick={() => handleOpenChange(false)}
             disabled={isPending}
-            className="rounded-full"
           >
             Cancel
           </Button>
@@ -448,7 +442,6 @@ export function QuestCreateDialog({
             type="submit"
             form="quest-create-form"
             disabled={isPending}
-            className="gap-1.5 rounded-full px-5"
           >
             {isPending ? (
               <Loader2Icon

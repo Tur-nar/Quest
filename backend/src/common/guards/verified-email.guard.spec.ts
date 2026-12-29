@@ -23,7 +23,9 @@ function makeContext(userId?: string): ExecutionContext {
 
 describe('VerifiedEmailGuard', () => {
   it('throws 401 when session is missing', async () => {
-    const prisma = { user: { findUnique: jest.fn() } } as unknown as PrismaService;
+    const prisma = {
+      user: { findUnique: jest.fn() },
+    } as unknown as PrismaService;
     const guard = new VerifiedEmailGuard(prisma);
     await expect(guard.canActivate(makeContext())).rejects.toThrow(
       UnauthorizedException,

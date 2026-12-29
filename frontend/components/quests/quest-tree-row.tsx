@@ -177,9 +177,9 @@ export function QuestTreeRow({
         style={style}
         className={cn(
           "group/row relative border-b border-border/45 transition-colors duration-150",
-          !isSelfDragged && "hover:bg-foreground/[0.03]",
+          !isSelfDragged && "hover:bg-foreground/3",
           isOverInside &&
-            "bg-primary/[0.08] ring-2 ring-inset ring-primary/60",
+          "bg-primary/8 ring-2 ring-inset ring-primary/60",
           isDraggingAny && isInvalidDropTarget && !isSelfDragged && "opacity-45",
         )}
       >
@@ -195,7 +195,7 @@ export function QuestTreeRow({
               className="pointer-events-none absolute top-0 right-3 z-20 h-0.5 origin-left rounded-full bg-primary shadow-[0_0_8px_var(--primary)]"
               style={{ left: `${indentPx + 14}px` }}
             >
-              <span className="absolute -top-[3px] -left-1 size-2 rounded-full bg-primary" />
+              <span className="absolute -top-0.75 -left-1 size-2 rounded-full bg-primary" />
             </motion.div>
           )}
         </AnimatePresence>
@@ -212,7 +212,7 @@ export function QuestTreeRow({
               className="pointer-events-none absolute right-3 bottom-0 z-20 h-0.5 origin-left rounded-full bg-primary shadow-[0_0_8px_var(--primary)]"
               style={{ left: `${indentPx + 14}px` }}
             >
-              <span className="absolute -top-[3px] -left-1 size-2 rounded-full bg-primary" />
+              <span className="absolute -top-0.75 -left-1 size-2 rounded-full bg-primary" />
             </motion.div>
           )}
         </AnimatePresence>
@@ -288,48 +288,61 @@ export function QuestTreeRow({
           <button
             type="button"
             onClick={() => onSelect(quest)}
-            className="group/title flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="group/title flex min-w-0 flex-1 flex-col gap-0.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span
-              className={cn(
-                "truncate text-sm font-medium transition-colors duration-200 group-hover/title:text-primary sm:text-[15px]",
-                quest.status === "DONE" &&
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <span
+                className={cn(
+                  "truncate text-sm font-medium transition-colors duration-200 group-hover/title:text-primary sm:text-[15px]",
+                  quest.status === "DONE" &&
                   "text-muted-foreground line-through decoration-muted-foreground/60",
-                quest.status === "PAUSED" && "text-muted-foreground",
-              )}
-            >
-              {quest.title}
-            </span>
-
-            {isBeyondCap && (
-              <Badge
-                variant="outline"
-                className="h-5 rounded-full px-1.5 font-mono text-[10px] text-muted-foreground"
+                  quest.status === "PAUSED" && "text-muted-foreground",
+                )}
               >
-                L{depth + 1}
-              </Badge>
-            )}
+                {quest.title}
+              </span>
 
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                typeMeta.className,
+              {isBeyondCap && (
+                <Badge
+                  variant="outline"
+                  className="h-5 rounded-full px-1.5 font-mono text-[10px] text-muted-foreground"
+                >
+                  L{depth + 1}
+                </Badge>
               )}
-            >
-              <TypeIcon className="size-2.5" aria-hidden="true" />
-              {quest.type === "REPEAT" && quest.timesPerWeek
-                ? `${quest.timesPerWeek}×/wk`
-                : typeMeta.label}
+
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                  typeMeta.className,
+                )}
+              >
+                <TypeIcon className="size-2.5" aria-hidden="true" />
+                {quest.type === "REPEAT" && quest.timesPerWeek
+                  ? `${quest.timesPerWeek}×/wk`
+                  : typeMeta.label}
+              </span>
+
+              {category && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border/55 bg-background/55 px-2 py-0.5 text-[11px] font-medium text-foreground/85">
+                  <span
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: category.color }}
+                    aria-hidden="true"
+                  />
+                  <span className="max-w-28 truncate">{category.name}</span>
+                </span>
+              )}
             </span>
 
-            {category && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border/55 bg-background/55 px-2 py-0.5 text-[11px] font-medium text-foreground/85">
-                <span
-                  className="size-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: category.color }}
-                  aria-hidden="true"
-                />
-                <span className="max-w-28 truncate">{category.name}</span>
+            {quest.description && (
+              <span
+                className={cn(
+                  "line-clamp-1 max-w-2xl text-xs leading-relaxed text-muted-foreground",
+                  quest.status === "DONE" && "opacity-70",
+                )}
+              >
+                {quest.description}
               </span>
             )}
           </button>

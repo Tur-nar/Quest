@@ -42,13 +42,6 @@ const NAV_ITEMS = [
     showTrashBadge: false,
   },
   {
-    label: "Trash",
-    href: APP_ROUTES.TRASH,
-    icon: Trash2,
-    enabled: true,
-    showTrashBadge: true,
-  },
-  {
     label: "Today",
     href: "/today",
     icon: SunMedium,
@@ -61,6 +54,13 @@ const NAV_ITEMS = [
     icon: CalendarDays,
     enabled: false,
     showTrashBadge: false,
+  },
+  {
+    label: "Trash",
+    href: APP_ROUTES.TRASH,
+    icon: Trash2,
+    enabled: true,
+    showTrashBadge: true,
   },
   {
     label: "Settings",
@@ -104,7 +104,7 @@ export function AppSidebar() {
     <Sidebar
       variant="floating"
       collapsible="icon"
-      className="**:data-[slot=sidebar-inner]:bg-transparent [&_[data-slot=sidebar-inner]]:ring-0 [&_[data-slot=sidebar-inner]]:shadow-none"
+      className="**:data-[slot=sidebar-inner]:bg-transparent **:data-[slot=sidebar-inner]:ring-0 **:data-[slot=sidebar-inner]:shadow-none"
     >
       <LiquidGlass
         radius={12}

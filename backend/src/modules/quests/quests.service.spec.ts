@@ -1,4 +1,8 @@
-import { isValidCalendarDate, createQuestSchema, updateQuestSchema } from './dto/quests.schemas';
+import {
+  isValidCalendarDate,
+  createQuestSchema,
+  updateQuestSchema,
+} from './dto/quests.schemas';
 import { getTodayDateString } from './quests.service';
 
 jest.mock('../../lib/prisma/prisma.service', () => ({

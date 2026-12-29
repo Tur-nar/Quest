@@ -90,7 +90,7 @@ export function QuestsFilterBar({
           onChange={(event) => setSearchDraft(event.target.value)}
           placeholder="Search quests and steps..."
           aria-label="Search quests by title"
-          className="h-9 rounded-full border-border/60 bg-surface-field/80 pl-9 pr-8 backdrop-blur-md"
+          className="h-9 rounded-lg border-border/60 bg-surface-field/80 pl-9 pr-8 backdrop-blur-md"
         />
         <AnimatePresence>
           {searchDraft.length > 0 && (
@@ -105,7 +105,7 @@ export function QuestsFilterBar({
                 onChange({ ...filters, search: "" });
               }}
               aria-label="Clear search"
-              className="absolute top-1/2 right-2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute top-1/2 right-2 flex size-5 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <XIcon className="size-3.5" aria-hidden="true" />
             </motion.button>
@@ -124,7 +124,7 @@ export function QuestsFilterBar({
         >
           <SelectTrigger
             aria-label="Filter by category"
-            className="h-9 min-w-36 rounded-full border-border/60 bg-surface-field/80 backdrop-blur-md"
+            className="h-9 min-w-36 rounded-lg border-border/60 bg-surface-field/80 backdrop-blur-md"
           >
             <SelectValue placeholder="All categories">
               {categoryLabel}
@@ -137,7 +137,7 @@ export function QuestsFilterBar({
               <SelectItem key={category.id} value={category.id}>
                 <span className="flex items-center gap-2">
                   <span
-                    className="size-2.5 shrink-0 rounded-full"
+                    className="size-2.5 shrink-0 rounded-lg"
                     style={{ backgroundColor: category.color }}
                     aria-hidden="true"
                   />
@@ -163,7 +163,7 @@ export function QuestsFilterBar({
         >
           <SelectTrigger
             aria-label="Filter by type"
-            className="h-9 min-w-28 rounded-full border-border/60 bg-surface-field/80 backdrop-blur-md"
+            className="h-9 min-w-28 rounded-lg border-border/60 bg-surface-field/80 backdrop-blur-md"
           >
             <SelectValue placeholder="All types">{typeLabel}</SelectValue>
           </SelectTrigger>
@@ -190,7 +190,7 @@ export function QuestsFilterBar({
         >
           <SelectTrigger
             aria-label="Filter by status"
-            className="h-9 min-w-30 rounded-full border-border/60 bg-surface-field/80 backdrop-blur-md"
+            className="h-9 min-w-30 rounded-lg border-border/60 bg-surface-field/80 backdrop-blur-md"
           >
             <SelectValue placeholder="All statuses">{statusLabel}</SelectValue>
           </SelectTrigger>
@@ -218,7 +218,7 @@ export function QuestsFilterBar({
                   setSearchDraft("");
                   onChange(DEFAULT_QUEST_FILTERS);
                 }}
-                className="h-9 gap-1 rounded-full px-3 text-muted-foreground hover:text-foreground"
+                className="h-9 gap-1 rounded-lg px-3 text-muted-foreground hover:text-foreground"
               >
                 <XIcon className="size-3.5" aria-hidden="true" />
                 Clear filters

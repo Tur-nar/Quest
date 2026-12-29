@@ -7,10 +7,7 @@ import { getTrustedOrigins, type AppEnv } from './env';
 import type { MailService } from './mail/mail.service';
 import type { PrismaService } from './prisma/prisma.service';
 import type { RedisService } from './redis/redis.service';
-import {
-  RedisSecondaryStorage,
-  ResilientRateLimitStorage,
-} from './redis-secondary-storage';
+import { ResilientRateLimitStorage } from './redis-secondary-storage';
 
 const authLogger = new Logger('BetterAuth');
 
@@ -45,7 +42,7 @@ export function createAuth(
   });
 
   const redis = redisService.getClient();
-  const secondaryStorage = new RedisSecondaryStorage(redis);
+  const secondaryStorage = redisService.getSessionStorage();
   const rateLimitStorage = new ResilientRateLimitStorage(redis);
 
   const googleClientId = config.get('GOOGLE_CLIENT_ID', { infer: true });
@@ -68,6 +65,9 @@ export function createAuth(
       provider: 'postgresql',
     }),
     secondaryStorage,
+    verification: {
+      storeInDatabase: true,
+    },
     user: {
       additionalFields: {
         onboarded: {

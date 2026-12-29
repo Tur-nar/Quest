@@ -1,7 +1,7 @@
 # 0002. Quests, nested steps, and manual categories
 
 **Date**: 2026-12-27
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
