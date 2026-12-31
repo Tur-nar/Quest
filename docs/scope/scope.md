@@ -51,12 +51,12 @@ Spec [0002](../specs/0002-quests-and-categories/index.md) · code in `backend/sr
 Dated Entry CRUD with backdating, confidence (1 to 5), time spent, private Cloudinary signed uploads (`type: "authenticated"`, up to 5 photos per Entry), keyset paginated `/timeline` journal, per Quest confidence trend chart, and optional Mark as done with proof flow.
 **Done when:** you can record your first flight with a picture from your phone, browse it on `/timeline`, and track confidence over time on a Quest.
 - [x] Design it (spec): `/architect entries and photos`
-- [ ] Build it: `/develop entries and photos`
-   - [ ] Dependencies, Vitest frontend setup, Cloudinary env validation, and Prisma 7 `Entry` plus `Media` migration (AC-1, AC-2)
-   - [ ] Global `StorageService`, shared Redis rate limiter, and `POST /api/media/signature` (AC-2, AC-3, AC-9)
-   - [ ] `EntriesModule`, media attach and delete, `GET /api/timeline`, `GET /api/quests/:id/confidence`, future `doneOn` check, and permanent Quest delete cleanup (AC-3..8, AC-10..12, AC-14)
-   - [ ] Frontend `ApiError`, hooks, `EntryFormDialog`, `MediaPicker`, `MediaLightbox`, `ConfidenceChart`, tabbed `QuestDetailSheet`, and Mark as done with proof (AC-13, AC-14)
-   - [ ] `/timeline` workspace page, sidebar link, and backend plus frontend tests (AC-1..15)
+- [x] Build it: `/develop entries and photos`
+   - [x] Dependencies, Vitest frontend setup, Cloudinary env validation, and Prisma 7 `Entry` plus `Media` migration (AC-1, AC-2)
+   - [x] Global `StorageService`, shared Redis rate limiter, and `POST /api/media/signature` (AC-2, AC-3, AC-9)
+   - [x] `EntriesModule`, media attach and delete, `GET /api/timeline`, `GET /api/quests/:id/confidence`, future `doneOn` check, and permanent Quest delete cleanup (AC-3..8, AC-10..12, AC-14)
+   - [x] Frontend `ApiError`, hooks, `EntryFormDialog`, `MediaPicker`, `MediaLightbox`, `ConfidenceChart`, tabbed `QuestDetailSheet`, and Mark as done with proof (AC-13, AC-14)
+   - [x] `/timeline` workspace page, sidebar link, and backend plus frontend tests (AC-1..15)
 - [ ] Verify it: `/check verify entries and photos`
 - [ ] Test it: `/test entries and photos`
 Spec [0003](../specs/0003-entries-and-media/index.md) · code in `backend/src/`, `frontend/`

@@ -1,7 +1,7 @@
 # 0003. Entries, private Cloudinary photos, timeline, and confidence chart
 
 **Date**: 2026-12-28
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
