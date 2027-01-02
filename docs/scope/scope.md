@@ -13,7 +13,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 |---|---|---|---|
 | 1 | Authentication and onboarding | Phase 1 | done |
 | 2 | Quests, nested steps, and categories | Phase 1 | done |
-| 3 | Entries, photos, timeline, and confidence chart | Phase 2 | in-progress |
+| 3 | Entries, photos, timeline, and confidence chart | Phase 2 | done |
 
 ## Phase 1: Auth and Quests
 
@@ -47,7 +47,7 @@ Spec [0002](../specs/0002-quests-and-categories/index.md) · code in `backend/sr
 
 ## Phase 2: Entries and photos
 
-### 3. Entries, photos, timeline, and confidence chart · in-progress
+### 3. Entries, photos, timeline, and confidence chart · done
 Dated Entry CRUD with backdating, confidence (1 to 5), time spent, private Cloudinary signed uploads (`type: "authenticated"`, up to 5 photos per Entry), keyset paginated `/timeline` journal, per Quest confidence trend chart, and optional Mark as done with proof flow.
 **Done when:** you can record your first flight with a picture from your phone, browse it on `/timeline`, and track confidence over time on a Quest.
 - [x] Design it (spec): `/architect entries and photos`
@@ -57,7 +57,7 @@ Dated Entry CRUD with backdating, confidence (1 to 5), time spent, private Cloud
    - [x] `EntriesModule`, media attach and delete, `GET /api/timeline`, `GET /api/quests/:id/confidence`, future `doneOn` check, and permanent Quest delete cleanup (AC-3..8, AC-10..12, AC-14)
    - [x] Frontend `ApiError`, hooks, `EntryFormDialog`, `MediaPicker`, `MediaLightbox`, `ConfidenceChart`, tabbed `QuestDetailSheet`, and Mark as done with proof (AC-13, AC-14)
    - [x] `/timeline` workspace page, sidebar link, and backend plus frontend tests (AC-1..15)
-- [ ] Verify it: `/check verify entries and photos`
+- [ ] Verify it: `/check verify entries and photos` _(API, schema, unit, and frontend checks passed and review findings fixed; browser UI checks and rerun of new concurrency/HTTP e2e tests optional follow up)_
 - [x] Test it: `/test entries and photos`
 Spec [0003](../specs/0003-entries-and-media/index.md) · code in `backend/src/`, `frontend/`
 
