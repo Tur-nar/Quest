@@ -15,25 +15,25 @@ _Steps derived from spec 0003 acceptance criteria and value sourcing table. `/ch
 - [ ] Delete an entry and click `Undo` on the toast to restore it; soft delete a Quest from `/quests` and confirm its entries disappear from `/timeline`, then restore from `/trash` and confirm its entries return → AC-6, AC-7, AC-15
 
 ## Commands
-- [ ] `cd backend && npx prisma migrate status` → confirms `20261229205000_add_entries_and_media` is applied and schema is up to date → AC-1
-- [ ] `cd backend && npm test` → all unit tests pass (env validation, `StorageService`, `MediaService`, `EntriesService`) → AC-2, AC-4, AC-5, AC-6, AC-8, AC-9, AC-10, AC-11
-- [ ] `cd backend && NODE_OPTIONS=--experimental-vm-modules npm run test:e2e -- entries-media.e2e-spec.ts quests-tree.e2e-spec.ts` → PostgreSQL CHECK constraints, keyset cursor pagination stability on identical `happenedOn`, ownership (`404`), max 5 photos (`409`), duplicate `publicId` (`409`), `ENTRY_EMPTY` (`422`), and permanent Quest delete subtree media cleanup all pass → AC-1, AC-3, AC-4, AC-6, AC-7, AC-10, AC-11, AC-12
-- [ ] `cd backend && npx tsc --noEmit && npm run build` → compiles cleanly with zero errors → AC-1..AC-14
-- [ ] `cd frontend && npm test && npx tsc --noEmit && npm run lint && npm run build` → Vitest tests pass, zero type or lint errors, and `/timeline` builds with `cacheComponents: true` → AC-13, AC-14, AC-15
-- [ ] Send unauthenticated request (`401`), unverified user request (`403 EMAIL_NOT_VERIFIED`), malformed UUID (`422`), foreign Quest or Entry ID (`404`), and path traversal `publicId` (`422`) to `/api/entries*`, `/api/timeline`, and `/api/media*` → AC-3, AC-10
-- [ ] Send 21 `POST /api/media/signature` calls within 60 seconds for the same user → 21st returns `429 RATE_LIMITED` with `Retry-After` header → AC-9
+- [x] `cd backend && npx prisma migrate status` → confirms `20261229205000_add_entries_and_media` is applied and schema is up to date → AC-1
+- [x] `cd backend && npm test` → all unit tests pass (env validation, `StorageService`, `MediaService`, `EntriesService`) → AC-2, AC-4, AC-5, AC-6, AC-8, AC-9, AC-10, AC-11
+- [x] `cd backend && NODE_OPTIONS=--experimental-vm-modules npm run test:e2e -- entries-media.e2e-spec.ts quests-tree.e2e-spec.ts` → PostgreSQL CHECK constraints, keyset cursor pagination stability on identical `happenedOn`, ownership (`404`), max 5 photos (`409`), duplicate `publicId` (`409`), `ENTRY_EMPTY` (`422`), and permanent Quest delete subtree media cleanup all pass → AC-1, AC-3, AC-4, AC-6, AC-7, AC-10, AC-11, AC-12
+- [x] `cd backend && npx tsc --noEmit && npm run build` → compiles cleanly with zero errors → AC-1..AC-14
+- [x] `cd frontend && npm test && npx tsc --noEmit && npm run lint && npm run build` → Vitest tests pass, zero type or lint errors, and `/timeline` builds with `cacheComponents: true` → AC-13, AC-14, AC-15
+- [x] Send unauthenticated request (`401`), unverified user request (`403 EMAIL_NOT_VERIFIED`), malformed UUID (`422`), foreign Quest or Entry ID (`404`), and path traversal `publicId` (`422`) to `/api/entries*`, `/api/timeline`, and `/api/media*` → AC-3, AC-10
+- [x] Send 21 `POST /api/media/signature` calls within 60 seconds for the same user → 21st returns `429 RATE_LIMITED` with `Retry-After` header → AC-9
 - [ ] Start backend with all three `CLOUDINARY_*` vars unset in development → single startup warning logged, `POST /api/media/signature` and media attach return `503 MEDIA_UNAVAILABLE`, text only Entry creation succeeds, and reads return `null` media URLs → AC-2
-- [ ] Set `NODE_ENV=production` with any `CLOUDINARY_*` var unset → `validateEnv` fails startup loudly → AC-2
+- [x] Set `NODE_ENV=production` with any `CLOUDINARY_*` var unset → `validateEnv` fails startup loudly → AC-2
 
 ## Value sourcing checks
-- [ ] Create an Entry without `happenedOn` for a user in `Pacific/Auckland` vs `Africa/Lagos` around midnight UTC → `happenedOn` defaults to today in the user's own timezone (fallback `Africa/Lagos`) → AC-4
-- [ ] Submit `happenedOn` or `doneOn` set to tomorrow in `UserSettings.timezone` → rejected with `422 VALIDATION_ERROR` → AC-4, AC-14
-- [ ] Confirm `POST /api/quests/:id/entries` always saves `source: "MANUAL"` even if caller sends another field (strict Zod rejects unknown `source`) → AC-4
+- [x] Create an Entry without `happenedOn` for a user in `Pacific/Auckland` vs `Africa/Lagos` around midnight UTC → `happenedOn` defaults to today in the user's own timezone (fallback `Africa/Lagos`) → AC-4
+- [x] Submit `happenedOn` or `doneOn` set to tomorrow in `UserSettings.timezone` → rejected with `422 VALIDATION_ERROR` → AC-4, AC-14
+- [x] Confirm `POST /api/quests/:id/entries` always saves `source: "MANUAL"` even if caller sends another field (strict Zod rejects unknown `source`) → AC-4
 - [ ] Confirm `PATCH /api/entries/:id` and `DELETE /api/media/:id` derive `ENTRY_EMPTY` under `FOR UPDATE` row lock from normalized `note`, `confidence`, `minutes`, and attached `Media` count → AC-5, AC-11
-- [ ] Confirm `POST /api/media/signature` generates `publicId` as `quest/<userId>/<uuid>`, excludes `maxBytes` from signature, and passes key `media:<userId>` to shared Redis rate limiter → AC-9
+- [x] Confirm `POST /api/media/signature` generates `publicId` as `quest/<userId>/<uuid>`, excludes `maxBytes` from signature, and passes key `media:<userId>` to shared Redis rate limiter → AC-9
 - [ ] Confirm `POST /api/entries/:id/media` maps Cloudinary `heif` format to `image/heic` and persists verified `bytes`, `width`, `height`, and `sortOrder` → AC-10
-- [ ] Confirm `GET /api/timeline` returns joined `quest` title, type, status, and `category` chip in the same query without N+1 → AC-7
-- [ ] Confirm `GET /api/quests/:id/confidence?range=30d` covers `[today - 29d, today]` in user timezone, rounds `averageConfidence` to 1 decimal (`null` when 0 rated), and includes unrated entries in `totalMinutes` → AC-8
+- [x] Confirm `GET /api/timeline` returns joined `quest` title, type, status, and `category` chip in the same query without N+1 → AC-7
+- [x] Confirm `GET /api/quests/:id/confidence?range=30d` covers `[today - 29d, today]` in user timezone, rounds `averageConfidence` to 1 decimal (`null` when 0 rated), and includes unrated entries in `totalMinutes` → AC-8
 
 ## Acceptance-criteria coverage
 - AC-1: migration status, DB integration test

@@ -58,7 +58,7 @@ Dated Entry CRUD with backdating, confidence (1 to 5), time spent, private Cloud
    - [x] Frontend `ApiError`, hooks, `EntryFormDialog`, `MediaPicker`, `MediaLightbox`, `ConfidenceChart`, tabbed `QuestDetailSheet`, and Mark as done with proof (AC-13, AC-14)
    - [x] `/timeline` workspace page, sidebar link, and backend plus frontend tests (AC-1..15)
 - [ ] Verify it: `/check verify entries and photos`
-- [ ] Test it: `/test entries and photos`
+- [x] Test it: `/test entries and photos`
 Spec [0003](../specs/0003-entries-and-media/index.md) · code in `backend/src/`, `frontend/`
 
 ## Deferred
